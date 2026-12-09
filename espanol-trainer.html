@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Español тренажер</title>
+<meta name="claude:search" content="Тренажер до усного екзамену з іспанської: минулі часи pretérito indefinido та imperfecto, лексика про одяг, покупки й погоду, порівняння (más, tan, tanto) та ir a + infinitivo. Можна вписувати форми дієслів, тренуватися з флешкартками вголос, обирати час у реченнях та історіях і виправляти типові помилки. Яскравий застосунок у стилі учнівського зошита з рожевими й жовтими акцентами, схожий на Duolingo чи Anki.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
+<style>
+/* VOICE everyday study tool, energetic but clear
+   IDEA the pink-and-yellow Spanish workbook from class: magenta = indefinido (the end), sun yellow = imperfecto (to be continued)
+   PICTURE the live drill card itself, plus a small timeline that draws a band (imperfecto) or a point/closed bar (indefinido)
+   COLOUR white / night plum ground, deep ink, magenta #d1006b, sun #ffc61a, green for correct
+   TYPE Rubik 800 display + Rubik 400/500 text
+   LAYOUT magenta header band with tabs; one centred working column up to 760px; stacks naturally on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16121b);--ink:light-dark(#1d1724,#f4eff6);--mut:light-dark(#6b6175,#b3a8bb);--line:light-dark(#ece4ef,#322a3b);--soft:light-dark(#fbf6fb,#1e1825);--mag:light-dark(#d1006b,#ff4b9f);--magd:light-dark(#a80056,#ff7ab8);--sun:#ffc61a;--imp:light-dark(#0b7f8a,#3fd0dc);--impsoft:light-dark(#dcf4f6,#153438);--sunsoft:light-dark(#fff4cc,#3a3012);--magsoft:light-dark(#ffe3f0,#3b1229);--ok:light-dark(#0b7a4b,#4fd69a);--bad:light-dark(#c2410c,#ff8a4c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--mag);color:#fff;padding:22px 0 0}
+.top h1{margin:0;font-weight:800;font-size:clamp(32px,6vw,46px);line-height:1.05;letter-spacing:-.02em}
+.top p{margin:6px 0 16px;opacity:.92;max-width:60ch}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:0}
+.tabs button{flex:none;border:0;background:transparent;color:#fff;padding:12px 16px;min-height:44px;border-radius:14px 14px 0 0;font-weight:500;opacity:.9}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--mag);opacity:1}
+.tabs .n{display:inline-block;min-width:22px;padding:0 6px;margin-left:6px;border-radius:11px;background:var(--sun);color:#1d1724;font-size:13px;line-height:22px;text-align:center}
+</style>
+<header class="top">
+  <div class="wrap">
+    <h1>Español: тренажер</h1>
+    <p>Минулі часи, лексика про одяг і погоду, порівняння та ir a + infinitivo, поки не почнуть «відскакувати від язика». Помилки повертаються частіше, а прогрес зберігається в цьому браузері.</p>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-v="conj" aria-selected="true">Відмінювання</button>
+      <button role="tab" data-v="oral" aria-selected="false">Усно</button>
+      <button role="tab" data-v="choice" aria-selected="false">Imperf. чи indef.?</button>
+      <button role="tab" data-v="vocab" aria-selected="false">Лексика</button>
+      <button role="tab" data-v="gram" aria-selected="false">Граматика</button>
+      <button role="tab" data-v="errors" aria-selected="false">Помилки<span class="n" id="errn">0</span></button>
+    </nav>
+  </div>
+</header>
+
+<style>
+main{padding:22px 0 48px}
+.view[hidden]{display:none}
+.opts{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:14px}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:8px 12px;min-height:40px;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);background:transparent;border-radius:999px;padding:6px 12px;min-height:38px;font-size:14px}
+.chip[aria-pressed=true]{border-color:var(--mag);background:var(--magsoft);color:var(--ink)}
+.tg{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);min-height:40px}
+.tg input{width:20px;height:20px;accent-color:var(--mag)}
+.card{background:var(--soft);border:1.5px solid var(--line);border-radius:22px;padding:clamp(18px,4vw,30px);position:relative}
+.tag{display:inline-block;font-weight:700;font-size:14px;border-radius:8px;padding:3px 10px}
+.tag.ind{background:var(--mag);color:#fff}
+.tag.imp{background:var(--imp);color:#fff}
+.verb{font-weight:800;font-size:clamp(34px,7vw,48px);line-height:1.05;letter-spacing:-.02em;margin:14px 0 2px}
+.ua{color:var(--mut)}
+.per{font-size:22px;font-weight:500;margin:16px 0 10px}
+.per b{background:var(--ink);color:var(--bg);border-radius:8px;padding:1px 10px;font-weight:500}
+form.ans{display:flex;gap:8px;flex-wrap:wrap}
+form.ans input{flex:1 1 220px;font-size:20px;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--bg);min-height:52px}
+form.ans input:focus{border-color:var(--mag);outline:0}
+.btn{border:0;border-radius:14px;padding:12px 18px;min-height:48px;font-weight:700;background:var(--ink);color:var(--bg)}
+.btn.mag{background:var(--mag);color:#fff}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink);font-weight:500}
+.acc{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.acc button{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-size:18px}
+.fb{margin-top:16px}
+.verdict{font-weight:700;font-size:20px}
+.verdict.ok{color:var(--ok)}.verdict.bad{color:var(--bad)}
+.right{font-size:26px;font-weight:800;letter-spacing:-.01em}
+.rule{margin:8px 0;color:var(--mut)}
+.para{border-collapse:collapse;margin-top:8px;font-size:15px}
+.para td{padding:4px 14px 4px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+.para tr.hi td{font-weight:700;color:var(--mag)}
+.say{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);vertical-align:middle;margin-left:8px}
+.say svg{width:20px;height:20px}
+.stats{margin-top:12px;color:var(--mut);font-size:15px}
+.hint{font-size:14px;color:var(--mut);margin-top:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+</style>
+<main class="wrap">
+
+<section class="view" id="v-conj">
+  <div class="opts">
+    <div class="seg" id="ctense">
+      <button data-t="ind" aria-pressed="true">Indefinido</button>
+      <button data-t="imp" aria-pressed="false">Imperfecto</button>
+      <button data-t="both" aria-pressed="false">Обидва</button>
+    </div>
+    <div class="chips" id="cgroups"></div>
+    <label class="tg"><input type="checkbox" id="cacc" checked> Наголоси обов'язкові</label>
+    <label class="tg"><input type="checkbox" id="conly"> Лише мої помилки</label>
+  </div>
+  <div class="card" id="cc"></div>
+  <div class="stats" id="cs"></div>
+</section>
+
+<section class="view" id="v-oral" hidden>
+  <div class="opts">
+    <div class="seg" id="otense">
+      <button data-t="ind" aria-pressed="true">Indefinido</button>
+      <button data-t="imp" aria-pressed="false">Imperfecto</button>
+      <button data-t="both" aria-pressed="false">Обидва</button>
+    </div>
+    <button class="btn mag" id="oround">Раунд 60 секунд</button>
+    <span class="tg" id="oclock"></span>
+  </div>
+  <div class="card" id="oc"></div>
+  <p class="hint">Скажіть форму вголос, потім натисніть «Показати» (або пробіл). Чесно оцініть себе: стрілка → «знала», стрілка ← «не знала». Групи дієслів ті самі, що у вкладці «Відмінювання».</p>
+  <div class="stats" id="os"></div>
+</section>
+
+<style>
+.deck{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.sent{font-size:clamp(20px,4vw,25px);line-height:1.45;margin:12px 0 4px;font-weight:500}
+.gap{display:inline-block;min-width:4.5em;border-bottom:3px solid var(--ink);text-align:center;font-weight:700;padding:0 4px}
+.gap.i{background:var(--imp);color:#fff;border-color:var(--imp);border-radius:6px}
+.gap.d{background:var(--mag);color:#fff;border-color:var(--mag);border-radius:6px}
+.inf{color:var(--mut);font-size:17px}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+.pick button{border:0;border-radius:18px;padding:14px 12px;min-height:76px;text-align:left}
+.pick .pi{background:var(--imp);color:#fff}
+.pick .pd{background:var(--mag);color:#fff}
+.pick b{display:block;font-size:22px;font-weight:800}
+.pick small{font-size:13px;opacity:.85}
+.pick button[disabled]{opacity:.35;cursor:default}
+.pick button.was{opacity:1;box-shadow:0 0 0 4px var(--ink)}
+.cat{display:inline-block;margin:10px 0 4px;font-weight:700;border-radius:8px;padding:3px 10px;font-size:14px}
+.cat.i{background:var(--imp);color:#fff}.cat.d{background:var(--mag);color:#fff}
+.tl{margin-top:12px;background:var(--bg);border:1.5px solid var(--line);border-radius:16px;padding:10px 12px}
+.tl svg{display:block;width:100%;height:auto}
+.tl p{margin:6px 0 0;font-size:15px;color:var(--mut)}
+.prog{color:var(--mut);font-size:14px}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:22px}
+.rules div{border-radius:18px;padding:16px}
+.rules .ri{background:var(--impsoft)}
+.rules .rd{background:var(--magsoft)}
+.rules h3{margin:0 0 6px;font-size:18px}
+.rules ul{margin:0;padding-left:18px}
+.rules .sig{margin-top:8px;font-size:14px}
+.film{margin-top:12px;color:var(--mut);font-size:15px}
+@media(max-width:600px){.rules{grid-template-columns:minmax(0,1fr)}.pick b{font-size:19px}}
+</style>
+<section class="view" id="v-choice" hidden>
+  <div class="deck" id="decks"></div>
+  <div class="card" id="qc"></div>
+  <div class="stats" id="qs"></div>
+  <div class="rules">
+    <div class="ri"><h3>Imperfecto · «to be continued…»</h3>
+      <ul><li>тло, обставини, погода</li><li>опис людей, речей, місць</li><li>звички (antes, siempre)</li><li>дія в процесі (mientras)</li><li>година й вік (eran las 8, tenía 15 años)</li><li>стан, думка, почуття</li></ul>
+      <p class="sig"><b>Сигнали:</b> antes, siempre, cada día, normalmente, de niña, cuando era pequeña, mientras, en aquella época</p></div>
+    <div class="rd"><h3>Indefinido · «the end.»</h3>
+      <ul><li>подія, що рухає сюжет</li><li>раптова дія (de golpe, entonces)</li><li>дія з чіткими межами (ayer, en 1998)</li><li>уся тривалість (todo el día, tres años)</li><li>кількість разів (dos veces)</li><li>дії одна за одною; оцінка після події</li></ul>
+      <p class="sig"><b>Сигнали:</b> ayer, anoche, un día, de repente, de golpe, entonces, el año pasado, en 1975, todo el día, tres veces</p></div>
+  </div>
+  <p class="film">Уявіть фільм: imperfecto — це декорації й тло, у якому ми «всередині» сцени. Indefinido — те, що стається в кадрі й закінчується. Правила взято з ваших конспектів.</p>
+</section>
+
+<style>
+.front{font-weight:800;font-size:clamp(28px,6vw,40px);line-height:1.1;letter-spacing:-.02em;margin:14px 0 6px}
+.vcat{display:inline-block;font-size:14px;font-weight:500;border:1.5px solid var(--line);border-radius:8px;padding:2px 10px;color:var(--mut)}
+.back{font-size:clamp(22px,4.5vw,28px);font-weight:700;color:var(--mag);margin-top:8px}
+.mk{margin-top:14px;background:var(--sunsoft);border-radius:14px;padding:12px 14px;font-size:16px}
+.mk b{font-weight:700}
+.opt{display:grid;gap:8px;margin-top:16px}
+.opt button{text-align:left;border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:12px 14px;min-height:52px;font-size:18px}
+.opt button small{color:var(--mut);margin-right:8px}
+.opt button.good{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok)}
+.opt button.wrong{border-color:var(--bad);text-decoration:line-through;opacity:.8}
+.opt button[disabled]{cursor:default}
+.wrongs{font-size:clamp(19px,4vw,23px);text-decoration:line-through;text-decoration-color:var(--bad);color:var(--mut);margin:10px 0 0}
+.ghint{color:var(--mut);font-size:15px}
+.grule{margin-top:22px;border-radius:18px;padding:16px;background:var(--magsoft)}
+.grule h3{margin:0 0 8px;font-size:19px}
+.grule table{border-collapse:collapse;font-size:15px;width:100%}
+.grule th{text-align:left;font-weight:500;color:var(--mut);padding:6px 10px 6px 0;border-bottom:1.5px solid var(--line)}
+.grule td{padding:6px 10px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.grule ul{margin:10px 0 0;padding-left:18px}
+.src{font-size:14px;color:var(--mut);margin-top:8px}
+</style>
+<section class="view" id="v-vocab" hidden>
+  <div class="opts">
+    <div class="seg" id="vdir">
+      <button data-t="ua" aria-pressed="true">UA → ES</button>
+      <button data-t="es" aria-pressed="false">ES → UA</button>
+    </div>
+    <label class="tg"><input type="checkbox" id="vonly"> Лише ті, що не знала</label>
+  </div>
+  <div class="deck" id="vdecks"></div>
+  <div class="card" id="vc"></div>
+  <p class="hint">Скажіть відповідь уголос, потім «Показати» (пробіл). → знала, ← не знала. Слова взято з конспекту (Pre, с. 8–16; Deb, с. 9).</p>
+  <div class="stats" id="vs"></div>
+</section>
+
+<section class="view" id="v-gram" hidden>
+  <div class="deck" id="gdecks"></div>
+  <div class="card" id="gc"></div>
+  <div class="stats" id="gs"></div>
+  <div class="grule" id="grule"></div>
+</section>
+
+<style>
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th{text-align:left;font-weight:500;color:var(--mut);border-bottom:1.5px solid var(--line);padding:8px 8px 8px 0}
+.tbl td{border-bottom:1px solid var(--line);padding:8px 8px 8px 0}
+.tbl td.num{text-align:right;white-space:nowrap}
+.empty{color:var(--mut);padding:18px 0}
+h2{font-size:24px;line-height:1.1;margin:26px 0 10px}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--mut)}}
+</style>
+<section class="view" id="v-errors" hidden>
+  <div class="row" style="margin-top:0">
+    <button class="btn mag" id="trainerr">Тренувати лише помилки</button>
+    <button class="btn ghost" id="reset">Скинути прогрес</button>
+  </div>
+  <h2>Дієслова</h2>
+  <div id="elist"></div>
+  <h2>Imperfecto чи indefinido</h2>
+  <div id="slist"></div>
+  <h2>Лексика</h2>
+  <div id="vlist"></div>
+  <h2>Граматика</h2>
+  <div id="glist"></div>
+</section>
+
+</main>
+
+<script>
+{
+const PERS=['yo','tú','él / ella / usted','nosotros/as','vosotros/as','ellos / ustedes'];
+const G={reg:'Правильні',esp:'ser · ir · dar · ver',fue:'Нова основа (tuv-, hic-, dij-…)',ei:'e→i, o→u',y:'i→y'};
+const V=[];
+const add=(g,list)=>list.forEach(a=>V.push(Object.assign({i:a[0],ua:a[1],g},a[2]||{})));
+add('reg',[['hablar','говорити'],['trabajar','працювати'],['comprar','купувати'],['llevar','носити, нести'],['llamar','дзвонити, кликати'],['pasar','проводити (час), проходити'],['cocinar','готувати їжу'],['estudiar','вчитися'],['llegar','приходити, прибувати'],['buscar','шукати'],['empezar','починати'],['pagar','платити'],['tocar','грати (на інструменті), торкатися'],['jugar','грати'],['explicar','пояснювати'],['cerrar','закривати'],['esperar','чекати'],['encontrar','знаходити'],['acabar','закінчувати'],['cambiar','змінювати'],['bailar','танцювати'],['mirar','дивитися'],['probar','куштувати, приміряти'],['comer','їсти'],['beber','пити'],['vivir','жити'],['aprender','вивчати'],['escribir','писати'],['recibir','отримувати'],['vender','продавати'],['romper','ламати, рвати'],['nacer','народжуватися'],['conocer','знати, знайомитися'],['perder','губити, втрачати'],['salir','виходити'],['abrir','відкривати'],['volver','повертатися'],['devolver','повертати (річ)'],['entender','розуміти'],['decidir','вирішувати'],['correr','бігати'],['compartir','ділитися']]);
+add('esp',[['ser','бути',{f:['fui','fuiste','fue','fuimos','fuisteis','fueron']}],['ir','іти, їхати',{f:['fui','fuiste','fue','fuimos','fuisteis','fueron']}],['dar','давати',{f:['di','diste','dio','dimos','disteis','dieron']}],['ver','бачити',{f:['vi','viste','vio','vimos','visteis','vieron']}]]);
+add('fue',[['tener','мати',{s:'tuv'}],['estar','бути, перебувати',{s:'estuv'}],['poner','класти, ставити',{s:'pus'}],['poder','могти',{s:'pud'}],['hacer','робити',{s:'hic',el:'hizo'}],['querer','хотіти',{s:'quis'}],['saber','знати',{s:'sup'}],['andar','ходити',{s:'anduv'}],['venir','приходити',{s:'vin'}],['traer','приносити',{s:'traj'}],['decir','казати',{s:'dij'}],['conducir','водити (авто)',{s:'conduj'}],['mantener','підтримувати, утримувати',{s:'mantuv'}],['producir','виробляти',{s:'produj'}],['traducir','перекладати',{s:'traduj'}]]);
+add('ei',[['pedir','просити',{s:'pid'}],['mentir','брехати',{s:'mint'}],['sentir','відчувати',{s:'sint'}],['seguir','продовжувати, слідувати',{s:'sigu'}],['servir','подавати, служити',{s:'sirv'}],['vestir','одягати',{s:'vist'}],['elegir','обирати',{s:'elig'}],['preferir','віддавати перевагу',{s:'prefir'}],['repetir','повторювати',{s:'repit'}],['consentir','погоджуватися',{s:'consint'}],['dormir','спати',{s:'durm'}],['morir','помирати',{s:'mur'}]]);
+add('y',[['leer','читати',{f:['leí','leíste','leyó','leímos','leísteis','leyeron']}],['caer','падати',{f:['caí','caíste','cayó','caímos','caísteis','cayeron']}],['creer','вірити',{f:['creí','creíste','creyó','creímos','creísteis','creyeron']}],['oír','чути',{f:['oí','oíste','oyó','oímos','oísteis','oyeron']}],['construir','будувати',{f:['construí','construiste','construyó','construimos','construisteis','construyeron']}]]);
+const VM={};V.forEach(v=>VM[v.i]=v);
+
+function ind(v){
+  if(v.f) return v.f;
+  const st=v.i.slice(0,-2),e=v.i.slice(-2);
+  if(v.g==='fue'){const s=v.s,j=/j$/.test(s);return [s+'e',s+'iste',v.el||s+'o',s+'imos',s+'isteis',s+(j?'eron':'ieron')];}
+  if(e==='ar'){const y=st.replace(/c$/,'qu').replace(/g$/,'gu').replace(/z$/,'c');return [y+'é',st+'aste',st+'ó',st+'amos',st+'asteis',st+'aron'];}
+  const a=v.s||st;return [st+'í',st+'iste',a+'ió',st+'imos',st+'isteis',a+'ieron'];
+}
+function imp(v){
+  if(v.i==='ser') return ['era','eras','era','éramos','erais','eran'];
+  if(v.i==='ir') return ['iba','ibas','iba','íbamos','ibais','iban'];
+  if(v.i==='ver') return ['veía','veías','veía','veíamos','veíais','veían'];
+  const st=v.i.slice(0,-2);
+  if(v.i.endsWith('ar')) return ['aba','abas','aba','ábamos','abais','aban'].map(x=>st+x);
+  return ['ía','ías','ía','íamos','íais','ían'].map(x=>st+x);
+}
+const forms=(v,t)=>t==='ind'?ind(v):imp(v);
+function rule(v,t){
+  if(t==='imp') return ['ser','ir','ver'].includes(v.i)?'Один із трьох неправильних у imperfecto: ser, ir, ver.':(v.i.endsWith('ar')?'Imperfecto -ar: -aba, -abas, -aba, -ábamos, -abais, -aban.':'Imperfecto -er / -ir: -ía, -ías, -ía, -íamos, -íais, -ían.');
+  if(v.g==='reg'){if(v.i.endsWith('ar')){const sp=/(car|gar|zar)$/.test(v.i)?' У yo змінюється написання: -qué, -gué, -cé.':'';return 'Правильне -ar: -é, -aste, -ó, -amos, -asteis, -aron.'+sp;}return 'Правильне -er / -ir: -í, -iste, -ió, -imos, -isteis, -ieron.';}
+  if(v.g==='esp') return v.i==='ser'||v.i==='ir'?'Запам\'ятати повністю. У ser та ir однакові форми.':'Запам\'ятати повністю, без наголосів: '+ind(v).slice(0,3).join(', ')+'…';
+  if(v.g==='fue'){const j=/j$/.test(v.s);return 'Нова основа '+v.s+'- і закінчення -e, -iste, -o, -imos, -isteis, -'+(j?'eron (після j без i)':'ieron')+'. Без наголосів!'+(v.el?' Увага: él '+v.el+'.':'');}
+  if(v.g==='ei'){const st=v.i.slice(0,-2);return 'Змінюється лише él та ellos: '+st+'- → '+v.s+'- ('+ind(v)[2]+', '+ind(v)[5]+').';}
+  return 'Між голосними i перетворюється на y в él та ellos ('+ind(v)[2]+', '+ind(v)[5]+').';
+}
+
+const CAT={tlo:['i','Тло, обставини'],opys:['i','Опис'],zvychka:['i','Звичка, повторення'],proces:['i','Дія в процесі'],chas:['i','Година, вік'],stan:['i','Стан, думка, почуття'],fut:['i','Майбутнє в минулому (iba a…)'],podia:['d','Подія'],rapt:['d','Раптова подія на тлі'],mezhi:['d','Дія з чіткими межами'],tryv:['d','Уся тривалість названа'],razy:['d','Кількість разів'],otsinka:['d','Оцінка після події'],lantsyug:['d','Дії одна за одною']};
+const DECKS={all:'Мікс усього',mix:'Окремі речення',ester:'Ester і холод',nauf:'Naufragio',duende:'Казка про duende',visita:'Visita a España'};
+const Q=[
+['mix','Cuando Marta ___ en Londres, compartía piso con unos chicos españoles.','vivir','vivía','vivió','i','tlo','Обставини, на тлі яких усе відбувалося: «коли вона жила в Лондоні».'],
+['mix','Un cortocircuito ___ el incendio que quemó el edificio.','originar','originaba','originó','d','podia','Одна конкретна подія, яка сталася й закінчилась.'],
+['mix','Antes ___ muchas faltas de ortografía. Ahora sabes reconocer tus errores.','cometer, tú','cometías','cometiste','i','zvychka','«Antes» проти «ahora»: так бувало раніше, регулярно.'],
+['mix','En ocho meses me ___ de piso dos veces.','mudar, yo','mudaba','mudé','d','razy','Названо, скільки разів (dos veces), тому indefinido.'],
+['mix','El viaje por Egipto ___ quince días.','durar','duraba','duró','d','tryv','Названо всю тривалість, від початку до кінця.'],
+['mix','Mi primer novio se ___ Pedro y llevaba gafas.','llamar','llamaba','llamó','i','opys','Опис людини в минулому.'],
+['mix','El día en que nuestro perro se perdió, ___ todos muchísimo.','llorar, nosotros','llorábamos','lloramos','d','podia','Реакція на конкретну подію того дня.'],
+['mix','El lunes ___ una carta de mi amiga Lucía.','recibir, yo','recibía','recibí','d','mezhi','Конкретний день, одноразова дія.'],
+['mix','En 1998 mis primos ___ unos meses en mi casa.','pasar','pasaban','pasaron','d','mezhi','Період із межами (1998, кілька місяців), який закінчився.'],
+['mix','Durante las vacaciones, Carlos siempre se ___ unos días con nosotros.','quedar','quedaba','quedó','i','zvychka','«Siempre»: так повторювалося щоліта.'],
+['mix','Antes me ___ las películas de terror; ahora prefiero las sentimentales.','gustar','gustaban','gustaron','i','stan','Смаки в минулому: «antes» проти «ahora».'],
+['mix','Ayer ___ todo el día.','trabajar, yo','trabajaba','trabajé','d','tryv','«Todo el día»: тривалість названа повністю. «Я весь день працювала» = trabajé.'],
+['mix','Ayer ___ con mi ordenador cuando me llamaste.','trabajar, yo','trabajaba','trabajé','i','proces','Дія була в процесі, коли її перервав дзвінок.'],
+['mix','A las cinco ___ de casa.','salir, yo','salía','salí','d','podia','О п\'ятій сталася подія: я вийшла.'],
+['mix','A las cinco ___ en casa.','estar, yo','estaba','estuve','i','tlo','О п\'ятій я була вдома: це стан, тло.'],
+['mix','El mes pasado ___ tres veces al cine.','ir, yo','iba','fui','d','razy','Названо кількість разів (tres veces).'],
+['mix','Cuando era joven, ___ una chica muy simpática y amable.','ser, yo','era','fui','i','opys','Опис людини в минулому.'],
+['mix','El año pasado ___ unos tacones de color gris perla.','comprar, yo','compraba','compré','d','podia','Одна завершена покупка в конкретний час.'],
+['mix','Compré unos tacones y un bolso; los dos ___ a mitad de precio.','estar','estaban','estuvieron','i','opys','Опис речей: якими вони були (зі знижкою).'],
+['mix','Mientras me ___, sonó el teléfono.','duchar, yo','duchaba','duché','i','proces','«Mientras»: дія в процесі, на тлі якої сталася подія.'],
+['mix','Mientras me duchaba, ___ el teléfono.','sonar','sonaba','sonó','d','rapt','Подія, що перервала дію в процесі.'],
+['mix','De niña ___ un perro que se llamaba Toby.','tener, yo','tenía','tuve','i','opys','«De niña»: опис того, як було в дитинстві.'],
+['mix','Antes no ___ internet y la gente escribía cartas.','haber','había','hubo','i','tlo','Як було раніше, обставини епохи (як «Antes no había árboles»).'],
+['mix','¿Qué tal la fiesta? — ___ genial, bailamos toda la noche.','ser','Era','Fue','d','otsinka','Оцінка події, яка вже закінчилась.'],
+['mix','La casa de mis abuelos ___ grande y tenía un jardín.','ser','era','fue','i','opys','Опис місця.'],
+['mix','Cuando salí de casa, ___ a cántaros.','llover','llovía','llovió','i','tlo','Погода як тло: дощ уже йшов, коли я вийшла.'],
+['mix','Anoche ___ toda la noche.','llover','llovía','llovió','d','tryv','«Toda la noche»: уся тривалість, з початком і кінцем.'],
+['mix','Cuando ___ a casa, mis padres cenaban.','llegar, yo','llegaba','llegué','d','rapt','Моя поява — подія, вечеря батьків — тло.'],
+['mix','Mi abuela siempre ___ paella los domingos.','cocinar','cocinaba','cocinó','i','zvychka','«Siempre … los domingos»: звичка.'],
+['mix','___ tres años en Kyiv y luego nos mudamos a Lviv.','vivir, nosotros','Vivíamos','Vivimos','d','tryv','Названо, скільки це тривало (tres años), і що було потім.'],
+['mix','Ayer me ___ el abrigo porque hacía mucho frío.','poner, yo','ponía','puse','d','podia','Дія (вдягнула); «hacía frío» — тло й пояснення.'],
+['mix','Cuando llegué a la fiesta, ya ___ las diez.','ser','eran','fueron','i','chas','Година в минулому — завжди imperfecto: eran las diez.'],
+['mix','Ayer ___ muchas cosas: limpié, cociné y estudié.','hacer, yo','hacía','hice','d','lantsyug','Ряд завершених дій одна за одною.'],
+['mix','En verano ___ a la playa cada fin de semana.','ir, nosotros','íbamos','fuimos','i','zvychka','«Cada fin de semana»: регулярна звичка.'],
+['mix','El 20 de noviembre de 1975 ___ Franco.','morir','moría','murió','d','mezhi','Точна дата, одноразова подія.'],
+['mix','Normalmente ___ ropa cómoda, pero ese día me puse un vestido.','llevar, yo','llevaba','llevé','i','zvychka','«Normalmente»: звичка. «Ese día me puse» — подія.'],
+['mix','Un día, de repente, ___ a llover.','empezar','empezaba','empezó','d','rapt','«De repente»: раптовий початок.'],
+['ester','Cuando Ester se ___, hacía mucho frío en su apartamento.','levantar','levantaba','levantó','d','podia','Подія, з якої починається сцена: вона встала.'],
+['ester','Cuando Ester se levantó, ___ mucho frío en su apartamento.','hacer','hacía','hizo','i','tlo','Погода як тло сцени.'],
+['ester','___ con cuidado todas las ventanas, pero todavía tenía frío.','cerrar','Cerraba','Cerró','d','lantsyug','Перша дія в ланцюжку: закрила вікна.'],
+['ester','Cerró las ventanas, pero todavía ___ frío.','tener','tenía','tuvo','i','stan','Стан: їй і далі було холодно.'],
+['ester','___ que la calefacción no funcionaba.','parecer','Parecía','Pareció','i','stan','Враження, обставина: здавалося.'],
+['ester','Se ___ una taza de té y se puso otro suéter.','preparar','preparaba','preparó','d','lantsyug','Дії одна за одною: приготувала, вдягнула, подзвонила.'],
+['ester','___ al dueño del edificio para decirle lo que pasaba.','llamar','Llamaba','Llamó','d','lantsyug','Наступна дія в ланцюжку.'],
+['ester','El dueño le dijo que ya lo ___.','saber','sabía','supo','i','stan','Знання як стан. (Supo означало б «дізнався».)'],
+['ester','El dueño le dijo que un técnico ___ a venir en seguida.','ir','iba','fue','i','fut','Ir a + infinitivo в imperfecto: тоді це ще було майбутнє.'],
+['ester','Mientras Ester lo ___, llamó a su amiga.','esperar','esperaba','esperó','i','proces','«Mientras»: дія в процесі.'],
+['ester','Mientras lo esperaba, ___ a su amiga.','llamar','llamaba','llamó','d','rapt','Подія на тлі очікування.'],
+['nauf','Marta y María ___ un viaje en barco cuando el barco naufragó.','hacer','hacían','hicieron','i','proces','Подорож була в процесі, коли сталася аварія.'],
+['nauf','Marta y María hacían un viaje en barco cuando el barco ___.','naufragar','naufragaba','naufragó','d','rapt','Раптова подія на тлі подорожі.'],
+['nauf','El barco pasaba cerca del Ártico, donde ___ muchos icebergs.','flotar','flotaban','flotaron','i','tlo','Опис місця, тло.'],
+['nauf','Las chicas ___ un bote y llegaron a una pequeña isla de hielo.','conseguir','conseguían','consiguieron','d','lantsyug','Дії одна за одною: знайшли човен, дісталися острова.'],
+['nauf','Las chicas ___ temblando de frío.','estar','estaban','estuvieron','i','stan','Стан, що тривав.'],
+['nauf','De repente, María ___ una idea.','tener','tenía','tuvo','d','rapt','Tuvo una idea = «їй спала на думку ідея» в конкретну мить.'],
+['nauf','María rompió el cajón donde Marta ___ sentada.','estar','estaba','estuvo','i','tlo','Де сиділа Марта — обставина.'],
+['nauf','Con unos fósforos que tenían, ___ un buen fuego.','encender','encendían','encendieron','d','lantsyug','Наступна дія сюжету.'],
+['nauf','El fuego ___ una llama caliente y agradable.','tener','tenía','tuvo','i','opys','Опис вогню.'],
+['nauf','Por el calor, el hielo se ___ y ellas cayeron al mar.','derretir','derretía','derritió','d','podia','Подія, що змінює історію.'],
+['nauf','Se ahogaron porque no ___ nadar.','saber','sabían','supieron','i','stan','Пояснення причини: стан, уміння.'],
+['duende','Había una vez un hombre que ___ por el bosque buscando setas.','pasear','paseaba','paseó','i','tlo','Початок казки: тло, хто й що робив.'],
+['duende','___ muy feliz y tranquilo.','caminar','Caminaba','Caminó','i','tlo','Опис того, як він ішов.'],
+['duende','En un camino estrecho ___ un montón de champiñones.','encontrar','encontraba','encontró','d','podia','Перша подія сюжету.'],
+['duende','De golpe ___ el sombrero rojo de una amanita.','ver','veía','vio','d','rapt','«De golpe»: раптово.'],
+['duende','Entonces ___ un duende con gorro puntiagudo.','aparecer','aparecía','apareció','d','rapt','«Entonces»: нова подія.'],
+['duende','Casi no le quedaba tiempo y el hombre ___ cada vez más indeciso.','estar','estaba','estuvo','i','stan','Стан героя.'],
+['duende','El tiempo ___ rápido y él no podía pensar con claridad.','pasar','pasaba','pasó','i','proces','Процес, обставини напруги.'],
+['duende','El tiempo se ___ y el duende se esfumó en el aire.','acabar','acababa','acabó','d','podia','Кульмінація: час вийшов.'],
+['visita','Cuando ___ quince años, quería viajar a España.','tener, yo','tenía','tuve','i','chas','Вік у минулому — imperfecto.'],
+['visita','Lo que más ___ hacer era viajar a España.','querer, yo','quería','quise','i','stan','Бажання як стан.'],
+['visita','Un día, mi tío me ___ que iba a España a trabajar.','decir','decía','dijo','d','podia','«Un día»: конкретна подія.'],
+['visita','Mi tío me explicó que ___ a alguien que pudiera ayudarlo.','necesitar','necesitaba','necesitó','i','stan','Потреба як стан, пояснення.'],
+['visita','Yo ___ con mi tío a España.','ir','iba','fui','d','podia','Завершена дія сюжету.'],
+['visita','Fui con mi tío y ___ diez semanas en España.','pasar, yo','pasaba','pasé','d','tryv','Названо всю тривалість: diez semanas.'],
+['visita','Cuando ___, trajimos muchos regalos para la familia.','volver, nosotros','volvíamos','volvimos','d','podia','Подія: повернулися.']
+].map((a,n)=>({id:n,d:a[0],s:a[1],v:a[2],fi:a[3],fd:a[4],a:a[5],c:a[6],e:a[7]}));
+
+const KEY='pasado-trainer-v1';
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let S={st:{},ch:{},o:{t:'ind',ot:'ind',g:['reg','esp','fue','ei','y'],acc:true,only:false,deck:'all'},day:{d:today(),ok:0,n:0},best:0};
+try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r){S=Object.assign(S,r);S.o=Object.assign({t:'ind',ot:'ind',g:['reg','esp','fue','ei','y'],acc:true,only:false,deck:'all'},r.o||{})}}catch(e){}
+if(S.day.d!==today()) S.day={d:today(),ok:0,n:0};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const nrm=s=>s.trim().toLowerCase().replace(/\s+/g,' ');
+const noacc=s=>s.normalize('NFD').replace(/[́]/g,'').normalize('NFC');
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+function say(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)say(b.dataset.say)});
+
+function grade(k,ok){const r=S.st[k]||{b:0,w:0,r:0};if(ok){r.b=Math.min(r.b+1,5);r.r++}else{r.b=0;r.w++}r.t=Date.now();S.st[k]=r;S.day.n++;if(ok)S.day.ok++;save();errCount()}
+const recent=[];
+function pool(t,only){
+  const ts=t==='both'?['ind','imp']:[t];let L=[];
+  V.forEach(v=>{if(!S.o.g.includes(v.g))return;ts.forEach(tt=>{for(let p=0;p<6;p++)L.push(v.i+'|'+tt+'|'+p)})});
+  if(only)L=L.filter(k=>{const r=S.st[k];return r&&r.w>0&&r.b<3});
+  return L;
+}
+function pick(L){
+  let c=L.filter(k=>!recent.includes(k));if(!c.length)c=L;
+  const w=c.map(k=>{const r=S.st[k];if(!r)return 1;return r.w>0&&r.b<3?3/(1+r.b):1/((1+r.b)**2)});
+  let x=Math.random()*w.reduce((a,b)=>a+b,0);
+  for(let i=0;i<c.length;i++){x-=w[i];if(x<=0)return c[i]}return c[c.length-1];
+}
+const remember=k=>{recent.push(k);if(recent.length>8)recent.shift()};
+function para(v,t,p){return '<table class="para">'+forms(v,t).map((f,i)=>'<tr'+(i===p?' class="hi"':'')+'><td>'+PERS[i]+'</td><td>'+f+'</td></tr>').join('')+'</table>'}
+const tname=t=>t==='ind'?'Indefinido':'Imperfecto';
+
+/* ---- conjugation ---- */
+let C=null;
+function groupsUI(){$('cgroups').innerHTML=Object.keys(G).map(g=>'<button class="chip" data-g="'+g+'" aria-pressed="'+S.o.g.includes(g)+'">'+G[g]+'</button>').join('')}
+function segUI(id,val){document.querySelectorAll('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===val))}
+function conjNext(){
+  const L=pool(S.o.t,S.o.only);
+  if(!L.length){$('cc').innerHTML='<p class="empty">У червоному списку зараз нічого немає. Вимкніть «Лише мої помилки», щоб тренувати все.</p>';C=null;conjStats();return}
+  const k=pick(L);remember(k);const [i,t,p]=k.split('|');const v=VM[i];C={k,v,t,p:+p,done:false};
+  $('cc').innerHTML='<span class="tag '+t+'">'+tname(t)+'</span><div class="verb">'+v.i+'</div><div class="ua">'+v.ua+' · '+G[v.g]+'</div>'+
+  '<div class="per"><b>'+PERS[+p]+'</b></div><form class="ans" id="cf"><input id="ci" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Форма дієслова" placeholder="впишіть форму"><button class="btn mag" id="cgo">Перевірити</button></form>'+
+  '<div class="acc">'+['á','é','í','ó','ú','ñ'].map(a=>'<button type="button" data-a="'+a+'">'+a+'</button>').join('')+'</div><div class="fb" id="cfb"></div>';
+  setTimeout(()=>{try{$('ci').focus({preventScroll:true})}catch(e){}},30);
+  conjStats();
+}
+function conjCheck(){
+  const val=nrm($('ci').value);if(!val)return;
+  const right=forms(C.v,C.t)[C.p];let ok=val===right,near=!ok&&noacc(val)===noacc(right);
+  if(near&&!S.o.acc)ok=true;
+  C.done=true;grade(C.k,ok);$('ci').readOnly=true;$('cgo').textContent='Далі';
+  const vd=ok?'<div class="verdict ok">Правильно!</div>':near?'<div class="verdict bad">Майже: не той наголос</div>':'<div class="verdict bad">Ні, правильно так:</div>';
+  $('cfb').innerHTML=vd+'<div class="right">'+PERS[C.p]+' '+right+'<button class="say" type="button" aria-label="Прослухати" data-say="'+right+'">'+SPK+'</button></div><p class="rule">'+rule(C.v,C.t)+'</p>'+para(C.v,C.t,C.p)+'<p class="hint">Enter — наступне дієслово.</p>';
+  conjStats();
+}
+function conjStats(){const d=S.day;$('cs').textContent='Сьогодні: '+d.ok+' з '+d.n+' правильно · у червоному списку '+errCount()}
+$('cc').addEventListener('submit',e=>{e.preventDefault();if(!C)return;if(C.done)conjNext();else conjCheck()});
+$('cc').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const inp=$('ci');if(inp.readOnly)return;const s=inp.selectionStart??inp.value.length,en=inp.selectionEnd??s;inp.value=inp.value.slice(0,s)+b.dataset.a+inp.value.slice(en);inp.focus();inp.setSelectionRange(s+1,s+1)});
+$('ctense').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.o.t=b.dataset.t;save();segUI('ctense',S.o.t);conjNext()});
+$('cgroups').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;const g=b.dataset.g;if(S.o.g.includes(g)){if(S.o.g.length>1)S.o.g=S.o.g.filter(x=>x!==g)}else S.o.g.push(g);save();groupsUI();conjNext()});
+$('cacc').addEventListener('change',e=>{S.o.acc=e.target.checked;save()});
+$('conly').addEventListener('change',e=>{S.o.only=e.target.checked;save();conjNext()});
+
+/* ---- oral ---- */
+let O=null,R=null;
+function oralNext(){
+  const L=pool(S.o.ot,false);const k=pick(L);remember(k);const [i,t,p]=k.split('|');const v=VM[i];const P=+p;
+  let from=-1;if(Math.random()<.5){from=(P+1+Math.floor(Math.random()*5))%6}
+  O={k,v,t,p:P,shown:false};const fs=forms(v,t);
+  const q=from<0?'<div class="verb">'+v.i+'</div><div class="ua">'+v.ua+'</div><div class="per"><b>'+PERS[P]+'</b></div>':
+    '<div class="verb">'+fs[from]+'</div><div class="ua">'+v.i+' · '+v.ua+' · це форма «'+PERS[from]+'»</div><div class="per">Змініть особу → <b>'+PERS[P]+'</b></div>';
+  $('oc').innerHTML='<span class="tag '+t+'">'+tname(t)+'</span>'+q+'<div id="ofb"></div><div class="row" id="obtn"><button class="btn mag" id="oshow">Показати</button></div>';
+  oralStats();
+}
+function oralShow(){
+  if(!O||O.shown)return;O.shown=true;const f=forms(O.v,O.t)[O.p];
+  $('ofb').innerHTML='<div class="right">'+PERS[O.p]+' '+f+'<button class="say" type="button" aria-label="Прослухати" data-say="'+f+'">'+SPK+'</button></div><p class="rule">'+rule(O.v,O.t)+'</p>';
+  $('obtn').innerHTML='<button class="btn ghost" id="ono">← Не знала</button><button class="btn" id="oyes">Знала →</button>';
+}
+function oralMark(ok){if(!O||!O.shown)return;grade(O.k,ok);if(R&&R.on&&ok)R.n++;oralNext()}
+function oralStats(){$('os').textContent='Сьогодні: '+S.day.ok+' з '+S.day.n+' · рекорд раунду: '+(S.best||0)+' форм за 60 с'}
+$('oc').addEventListener('click',e=>{const id=e.target.closest('button')?.id;if(id==='oshow')oralShow();if(id==='oyes')oralMark(true);if(id==='ono')oralMark(false)});
+$('otense').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.o.ot=b.dataset.t;save();segUI('otense',S.o.ot);oralNext()});
+const clock=document.querySelector('#v-oral .tg');
+$('oround').addEventListener('click',()=>{
+  if(R&&R.on){R.on=false;clearInterval(R.iv);clock.textContent='';$('oround').textContent='Раунд 60 секунд';return}
+  R={on:true,n:0,end:Date.now()+60000};$('oround').textContent='Зупинити';oralNext();
+  R.iv=setInterval(()=>{const s=Math.max(0,Math.ceil((R.end-Date.now())/1000));clock.textContent=s+' с · знала: '+R.n;
+    if(s<=0){clearInterval(R.iv);R.on=false;$('oround').textContent='Раунд 60 секунд';const rec=R.n>(S.best||0);if(rec){S.best=R.n;save()}clock.textContent='Готово: '+R.n+' форм'+(rec?' · новий рекорд!':'');oralStats()}},250);
+});
+
+/* ---- choice ---- */
+let QD=[],QI=0,QA=null,QS={ok:0,n:0};
+function decksUI(){$('decks').innerHTML=Object.keys(DECKS).map(d=>'<button class="chip" data-d="'+d+'" aria-pressed="'+(S.o.deck===d)+'">'+DECKS[d]+'</button>').join('')}
+function deckStart(){
+  const d=S.o.deck;QD=d==='all'?Q.slice():Q.filter(q=>q.d===d);
+  if(d==='all'||d==='mix'){for(let i=QD.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[QD[i],QD[j]]=[QD[j],QD[i]]}}
+  QI=0;QS={ok:0,n:0};qRender();
+}
+const sentHTML=(q,fill)=>q.s.replace('___',fill?'<span class="gap '+q.a+'">'+(q.a==='i'?q.fi:q.fd)+'</span>':'<span class="gap">&nbsp;</span>');
+function qRender(){
+  if(QI>=QD.length){$('qc').innerHTML='<div class="verdict ok">Колоду пройдено: '+QS.ok+' з '+QS.n+'</div><p class="rule">Історії найкраще проходити двічі: вдруге ви вже відчуваєте ритм «тло → подія».</p><div class="row"><button class="btn mag" id="qagain">Ще раз</button></div>';QA=null;return}
+  const q=QD[QI];QA={q,done:false};
+  $('qc').innerHTML='<div class="prog">'+DECKS[q.d==='mix'?'mix':q.d]+' · '+(QI+1)+' / '+QD.length+'</div><p class="sent">'+sentHTML(q,false)+'</p><div class="inf">('+q.v+')</div>'+
+  '<div class="pick"><button class="pi" data-c="i"><small>Imperfecto · 1</small><b>'+q.fi+'</b></button><button class="pd" data-c="d"><small>Indefinido · 2</small><b>'+q.fd+'</b></button></div><div id="qfb"></div>';
+  $('qs').textContent='Ця колода: '+QS.ok+' з '+QS.n;
+}
+function qAnswer(c){
+  if(!QA||QA.done)return;QA.done=true;const q=QA.q,ok=c===q.a;QS.n++;if(ok)QS.ok++;
+  const r=S.ch[q.id]||{w:0,r:0};ok?r.r++:r.w++;S.ch[q.id]=r;save();errCount();
+  document.querySelectorAll('#qc .pick button').forEach(b=>{b.disabled=true;if(b.dataset.c===q.a){b.disabled=false;b.classList.add('was')}});
+  const ct=CAT[q.c],full=q.s.replace('___',q.a==='i'?q.fi:q.fd);
+  $('qc').querySelector('.sent').innerHTML=sentHTML(q,true)+'<button class="say" type="button" aria-label="Прослухати речення" data-say="'+full.replace(/"/g,'')+'">'+SPK+'</button>';
+  $('qfb').innerHTML='<div class="verdict '+(ok?'ok':'bad')+'" style="margin-top:14px">'+(ok?'Так!':'Ні, тут '+(q.a==='i'?'imperfecto':'indefinido'))+'</div><span class="cat '+ct[0]+'">'+ct[1]+'</span><p class="rule" style="color:var(--ink)">'+q.e+'</p>'+tl(q.c)+'<div class="row"><button class="btn mag" id="qnext">Далі (Enter)</button></div>';
+  $('qs').textContent='Ця колода: '+QS.ok+' з '+QS.n;
+}
+function tl(c){
+  const Y='var(--imp)',M='var(--mag)',I='var(--ink)';
+  let g='<line x1="20" y1="62" x2="570" y2="62" stroke="'+I+'" stroke-width="2" opacity=".35"/><path d="M570 56 582 62 570 68" fill="none" stroke="'+I+'" stroke-width="2" opacity=".35"/><circle cx="560" cy="62" r="4" fill="'+I+'" opacity=".5"/>';
+  const band='<rect x="60" y="22" width="440" height="24" rx="12" fill="url(#fade)"/>';
+  const dot=x=>'<circle cx="'+x+'" cy="34" r="16" fill="'+M+'" opacity=".22"/><circle cx="'+x+'" cy="34" r="9" fill="'+M+'"/>';
+  const cap='';let txt='';
+  if(['tlo','opys','stan','chas'].includes(c)){g+=band;txt='Жовта смуга без меж: тривало, ми «всередині» сцени.'}
+  else if(c==='zvychka'){for(let x=70;x<=480;x+=34)g+='<rect x="'+x+'" y="24" width="20" height="20" rx="6" fill="'+Y+'"/>';txt='Повторювалося знову й знову: звичка.'}
+  else if(c==='proces'){g+=band+dot(300);txt='Жовте тривало, коли сталася рожева подія. Ваша відповідь — це жовта смуга.'}
+  else if(c==='rapt'){g+='<rect x="60" y="22" width="440" height="24" rx="12" fill="url(#fade)" opacity=".55"/>'+dot(300);txt='Рожева точка: подія сталася на тлі того, що тривало. Ваша відповідь — це точка.'}
+  else if(c==='fut'){g+=band+'<path d="M300 34 H440" stroke="'+I+'" stroke-width="3" stroke-dasharray="6 6"/><path d="M432 26 444 34 432 42" fill="none" stroke="'+I+'" stroke-width="3"/>';txt='Тоді це ще було попереду: «iba a…».'}
+  else if(c==='mezhi'||c==='tryv'){g+='<rect x="170" y="24" width="240" height="20" rx="4" fill="'+M+'"/><rect x="164" y="14" width="6" height="40" rx="2" fill="'+M+'"/><rect x="410" y="14" width="6" height="40" rx="2" fill="'+M+'"/>';txt='Є початок і кінець: відрізок закритий, тому indefinido.'}
+  else if(c==='razy'){g+=dot(170)+dot(300)+dot(430);txt='Порахована кількість разів: окремі завершені точки.'}
+  else if(c==='lantsyug'){g+=dot(150)+dot(300)+dot(450)+'<path d="M175 34 H270 M325 34 H420" stroke="'+M+'" stroke-width="3"/><path d="M262 27 274 34 262 41 M412 27 424 34 412 41" fill="none" stroke="'+M+'" stroke-width="3"/>';txt='Дія за дією: сюжет рухається вперед.'}
+  else{g+=dot(300);txt='Одна подія: сталася й закінчилась.'}
+  return '<div class="tl"><svg viewBox="0 0 600 80" role="img" aria-label="'+txt+'"><defs><linearGradient id="fade" x1="0" x2="1"><stop offset="0" stop-color="#0f9aa6" stop-opacity="0"/><stop offset=".18" stop-color="#0f9aa6"/><stop offset=".82" stop-color="#0f9aa6"/><stop offset="1" stop-color="#0f9aa6" stop-opacity="0"/></linearGradient></defs>'+g+cap+'</svg><p>'+txt+' Чорна точка праворуч — «зараз».</p></div>';
+}
+$('decks').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;S.o.deck=b.dataset.d;save();decksUI();deckStart()});
+$('qc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c)qAnswer(b.dataset.c);if(b.id==='qnext'){QI++;qRender()}if(b.id==='qagain')deckStart()});
+
+/* ---- vocab ---- */
+const VD={ropa:'Одяг і взуття',tela:'Візерунки й тканини',vverb:'Дієслова одягу',tienda:'Магазин',estilo:'Стиль',tiempo:'Погода',nat:'Природні явища',expr:'Вирази про погоду',ayuda:'Прохання'};
+const VO=[];
+const vadd=(c,list)=>list.forEach(a=>VO.push({es:a[0],ua:a[1],c}));
+vadd('ropa',[['las bragas','жіночі трусики'],['los calzoncillos','чоловічі труси'],['el sujetador','бюстгальтер'],['el camisón','нічна сорочка'],['los calcetines','шкарпетки'],['el pijama','піжама'],['la ropa interior','нижня білизна'],['la chaqueta','піджак, жакет'],['las medias','колготки'],['la bufanda','шарф'],['el vestido','сукня'],['los vaqueros','джинси'],['la falda','спідниця'],['el jersey','светр'],['la cazadora','куртка'],['el abrigo','пальто'],['el gorro','шапка'],['la gorra','кепка'],['los guantes','рукавички'],['las manoplas','рукавиці'],['el chaleco','жилет'],['el chándal','спортивний костюм'],['el bañador','купальник, плавки'],['el bolsillo','кишеня'],['la manga','рукав'],['la manga larga / corta','довгий / короткий рукав'],['el botón','ґудзик'],['el escote','виріз, декольте'],['las botas','чоботи'],['los zapatos','туфлі'],['las zapatillas','кросівки, капці'],['las sandalias','сандалі, босоніжки'],['los tacones','туфлі на підборах'],['el reloj','годинник'],['el collar','намисто'],['la pulsera','браслет'],['los pendientes','сережки'],['el anillo','каблучка'],['el cinturón','пасок'],['la mochila','рюкзак'],['el bolso','сумка (жіноча)'],['la bolsa','пакет'],['el monedero','гаманець'],['las gafas de sol','сонцезахисні окуляри']]);
+vadd('tela',[['a lunares','в горошок'],['a flores','у квіточки'],['a cuadros','у клітинку'],['a rayas','у смужку'],['estampado','з принтом, принтований'],['liso','однотонний'],['el lino','льон'],['el algodón','бавовна'],['la piel','шкіра'],['la seda','шовк'],['la lana','вовна'],['el encaje','мереживо']]);
+vadd('vverb',[['llevar','носити (бути вдягненим у)'],['ponerse','вдягати (щось)'],['quitarse','знімати (одяг)'],['vestirse','одягатися'],['desnudarse','роздягатися'],['probarse','приміряти'],['cambiarse','переодягатися'],['mancharse','забруднитися, поставити пляму'],['arrugarse','зім\'ятися'],['abrocharse','застібатися'],['atarse (los cordones)','зав\'язувати (шнурки)'],['abrigarse','тепло вдягатися'],['arreglarse','чепуритися, гарно вдягатися'],['devolver','повертати (товар)']]);
+vadd('tienda',[['el escaparate','вітрина'],['el probador','примірочна'],['la talla','розмір (одягу)'],['el número','розмір (взуття)'],['las rebajas','розпродаж'],['el descuento','знижка'],['la percha','вішак'],['una ganga','вигідна покупка'],['pagar en efectivo','заплатити готівкою'],['pagar con tarjeta','заплатити карткою'],['¿Qué desea?','Що бажаєте?'],['¿En qué puedo ayudarle?','Чим можу допомогти?'],['¿Qué talla lleva?','Який у вас розмір одягу?'],['¿Qué número calza?','Який у вас розмір взуття?'],['¿Puedo probármelo?','Можна це приміряти?'],['¿Lo tiene en azul?','У вас є це в синьому?'],['¿Dónde están los probadores?','Де примірочні?'],['¿Cómo le queda?','Як вам сидить?'],['Me queda bien.','Мені добре сидить.'],['Está un poco estrecho.','Трохи вузьке.'],['Le sienta muy bien.','Вам дуже личить.'],['¿Cómo quiere pagar?','Як бажаєте платити?']]);
+vadd('estilo',[['ir a la moda','бути модним'],['estar a la última','бути в тренді'],['ir bien vestido','бути добре вдягненим'],['dar una buena imagen','справляти гарне враження'],['ir de traje','ходити в костюмі'],['juzgar por la forma de vestir','судити з того, як людина вдягається'],['sencillo','простий'],['ajustado','облягаючий'],['desaliñado','неохайний'],['conjuntado','підібраний у тон'],['elegante','елегантний']]);
+vadd('tiempo',[['Hace sol.','Сонячно.'],['Hace calor.','Жарко.'],['Hace frío.','Холодно.'],['Hace viento.','Вітряно.'],['Hace buen tiempo.','Гарна погода.'],['Hace mal tiempo.','Погана погода.'],['Hace cinco grados bajo cero.','П\'ять градусів морозу.'],['Está nublado.','Хмарно.'],['Está despejado.','Ясно, безхмарно.'],['Hay nubes y claros.','Мінлива хмарність.'],['Hay niebla.','Туман.'],['Hay tormenta.','Гроза.'],['Hay mucha humedad.','Дуже волого.'],['llover','іти (про дощ)'],['nevar','іти (про сніг)'],['tronar','гриміти'],['relampaguear','блискати (блискавка)'],['amanecer','світати'],['atardecer','вечоріти'],['anochecer','темніти, настає ніч'],['despejarse','прояснюватися'],['el calor','спека'],['el aguacero / el chaparrón','злива'],['la llovizna','мряка'],['el chubasco','короткий сильний дощ'],['el aguanieve','мокрий сніг'],['a principios de','на початку (місяця, року)'],['a mediados de','в середині'],['a finales de','наприкінці']]);
+vadd('nat',[['la nieve','сніг'],['la nevada','снігопад'],['el copo de nieve','сніжинка'],['la escarcha','іній'],['el granizo','град'],['el carámbano','бурулька'],['el charco','калюжа'],['el rocío','роса'],['la brisa','легкий вітерець'],['el arco iris','веселка'],['las estrellas','зірки'],['la aurora boreal','північне сяйво'],['el eclipse','затемнення'],['el solsticio','сонцестояння']]);
+vadd('expr',[['Hace un frío que pela.','Холод собачий.'],['Estoy calada hasta los huesos.','Я промокла до нитки.'],['Hace un sol de justicia.','Пече нещадне сонце.'],['Hace un calor de mil demonios.','Пекельна спека.'],['¡Qué bochorno!','Яка задуха!'],['Me aso de calor.','Я смажуся від спеки.'],['Llueve a cántaros.','Ллє як з відра.'],['Hace un día de perros.','Жахлива погода.'],['¡Cómo pega el sol!','Як пече сонце!'],['¡Al mal tiempo, buena cara!','Не занепадай духом!'],['Estamos en temporada de lluvias.','У нас сезон дощів.'],['No pienso salir hoy.','Я сьогодні нікуди не піду.']]);
+vadd('ayuda',[['¿Me ayudas?','Допоможеш мені?'],['¿Me echas una mano?','Допоможеш? (розм.)'],['¿Me prestas un boli?','Позичиш ручку?'],['¿Me pasas la sal?','Передаси сіль?'],['¿Me pones un café sin leche?','Зробите мені каву без молока?'],['¿Te importaría ayudarme?','Ти не проти мені допомогти?'],['¿Me podrías ayudar?','Ти не міг би мені допомогти?'],['¿Puedo pedirle un favor?','Можна вас про щось попросити?']]);
+if(!S.vo)S.vo={};if(!S.o.vd)S.o.vd=Object.keys(VD);if(!S.o.vdir)S.o.vdir='ua';
+const STARTS=['Ayer…','El fin de semana pasado…','Cuando era pequeña…','Antes siempre…','Mañana voy a…','El año pasado…'];
+let W=null;const vrecent=[];
+function vdecksUI(){$('vdecks').innerHTML=Object.keys(VD).map(d=>'<button class="chip" data-vd="'+d+'" aria-pressed="'+S.o.vd.includes(d)+'">'+VD[d]+'</button>').join('')}
+function vNext(){
+  let L=VO.filter(w=>S.o.vd.includes(w.c));
+  if($('vonly').checked)L=L.filter(w=>{const r=S.vo[w.es];return r&&r.w>0&&r.b<3});
+  if(!L.length){$('vc').innerHTML='<p class="empty">Тут поки нічого. Вимкніть «Лише ті, що не знала» або оберіть інші теми.</p>';W=null;return}
+  let c=L.filter(w=>!vrecent.includes(w.es));if(!c.length)c=L;
+  const wt=c.map(w=>{const r=S.vo[w.es];if(!r)return 1;return r.w>0&&r.b<3?3/(1+r.b):1/((1+r.b)**2)});
+  let x=Math.random()*wt.reduce((a,b)=>a+b,0),w=c[c.length-1];for(let i=0;i<c.length;i++){x-=wt[i];if(x<=0){w=c[i];break}}
+  vrecent.push(w.es);if(vrecent.length>10)vrecent.shift();
+  W={w,shown:false};const ua=S.o.vdir==='ua';
+  $('vc').innerHTML='<span class="vcat">'+VD[w.c]+'</span><div class="front">'+(ua?w.ua:w.es)+'</div>'+(ua?'':'<button class="say" type="button" aria-label="Прослухати" data-say="'+w.es+'">'+SPK+'</button>')+'<div id="vfb"></div><div class="row" id="vbtn"><button class="btn mag" id="vshow">Показати</button></div>';
+  vStats();
+}
+function vShow(){if(!W||W.shown)return;W.shown=true;const ua=S.o.vdir==='ua',w=W.w;
+  $('vfb').innerHTML='<div class="back">'+(ua?w.es:w.ua)+(ua?'<button class="say" type="button" aria-label="Прослухати" data-say="'+w.es+'">'+SPK+'</button>':'')+'</div><div class="mk">Скажіть уголос речення з цим словом: <b>'+STARTS[Math.floor(Math.random()*STARTS.length)]+'</b></div>';
+  $('vbtn').innerHTML='<button class="btn ghost" id="vno">← Не знала</button><button class="btn" id="vyes">Знала →</button>';}
+function vMark(ok){if(!W||!W.shown)return;const r=S.vo[W.w.es]||{b:0,w:0,r:0};if(ok){r.b=Math.min(r.b+1,5);r.r++}else{r.b=0;r.w++}S.vo[W.w.es]=r;save();errCount();vNext()}
+function vStats(){const all=VO.filter(w=>S.o.vd.includes(w.c));const known=all.filter(w=>{const r=S.vo[w.es];return r&&r.b>=2}).length;$('vs').textContent='Вивчено (2+ рази поспіль «знала»): '+known+' з '+all.length}
+$('vc').addEventListener('click',e=>{const id=e.target.closest('button')?.id;if(id==='vshow')vShow();if(id==='vyes')vMark(true);if(id==='vno')vMark(false)});
+$('vdecks').addEventListener('click',e=>{const b=e.target.closest('[data-vd]');if(!b)return;const d=b.dataset.vd;if(S.o.vd.includes(d)){if(S.o.vd.length>1)S.o.vd=S.o.vd.filter(x=>x!==d)}else S.o.vd.push(d);save();vdecksUI();vNext()});
+$('vdir').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.o.vdir=b.dataset.t;save();segUI('vdir',S.o.vdir);vNext()});
+$('vonly').addEventListener('change',vNext);
+
+/* ---- grammar ---- */
+const GD={comp:'Порівняння',ira:'Ir a + infinitivo',corr:'Виправ помилку',dur:'Desde / hace / desde hace',pro:'Pronombres OD / OI',perf:'Перфекто (participios)',ger:'Герундій'};
+const GR=[
+['comp','Este libro me parece ___ ese otro.',['mejor que','más mejor que','más bueno como'],'Mejor уже означає «кращий», тому «más mejor» — помилка (Pre, с. 12).'],
+['comp','Hoy hace ___ ayer.',['tanto frío como','tan frío como','tan frío que'],'Frío тут іменник (hace frío), тому tanto … como.'],
+['comp','Tiene ___ trabajo que no tiene tiempo ni para dormir.',['tanto','tan mucho','tanta'],'Trabajo — іменник чоловічого роду: tanto trabajo. «Tan mucho» не буває.'],
+['comp','María es tan habladora ___ su hermana.',['como','que','de'],'Рівність: tan … como.'],
+['comp','Yo gano ___ tú.',['mucho más que','más mucho que','más mucho como'],'Mucho стоїть перед más: mucho más que.'],
+['comp','Ellos tienen ___ 100 subordinados.',['más de','más que','tantos como'],'З числом кажуть más de: más de 100.'],
+['comp','Ana y Elena son ___ educadas.',['igual de','iguales de','tan'],'Igual de + прикметник: «Rosa y María son igual de guapas» (Pre, с. 15).'],
+['comp','Habéis traído ___ pastel.',['el mismo','un mismo','igual'],'Той самий = el mismo / la misma / los mismos / las mismas.'],
+['comp','Estas sandalias son ___ esas.',['más cómodas que','más cómodas como','tan cómodas que'],'Перевага: más + прикметник + que.'],
+['comp','Ganamos ___ ellos, pero trabajamos más.',['tanto como','tan como','tanto que'],'З дієсловом: дієслово + tanto como.'],
+['comp','Ellos tienen ___ coches.',['los mismos','iguales de','tan'],'Однакові машини = los mismos coches.'],
+['comp','Ayer hizo ___ hoy.',['más frío que','más fría que','tan frío que'],'Frío — іменник чоловічого роду: más frío que.'],
+['comp','En verano el tiempo es ___ en invierno.',['mejor que','más bueno como','más mejor que'],'Bueno → mejor (без más).'],
+['comp','Rosa tiene ___ María.',['tantas amigas como','tantos amigas como','tan amigas como'],'Tanto узгоджується з іменником: amigas → tantas.'],
+['comp','Yo como ___ carne como tú.',['tanta','tanto','tan'],'Carne — жіночий рід: tanta carne.'],
+['comp','Andrea juega ___ Bea.',['tan bien como','tanto bien como','tan bueno como'],'З прислівником bien: tan bien como (Pre, с. 15).'],
+['comp','¡Aquí hay ___ gente!',['tanta','tan mucha','tanto'],'«Aquí hay tanta gente», а не «tan mucha» (Pre, с. 8).'],
+['comp','Rosa trabaja ___ María.',['menos que','menos como','menos de'],'Менше, ніж: menos … que.'],
+['comp','Hoy ___ frío.',['hace mucho','es muy','está muy'],'Погода з hacer, а frío — іменник: hace mucho frío. «Hoy es muy frío» — помилка (Pre, с. 12).'],
+['ira','Mañana ___ a llover, llévate un paraguas.',['va','iba','fue'],'Прогноз, найближче майбутнє: presente ir + a + infinitivo.'],
+['ira','Este fin de semana ___ a ir de compras: ¡son las rebajas!',['vamos','íbamos','fuimos'],'План на майбутнє, nosotros → vamos.'],
+['ira','El dueño dijo que un técnico ___ a venir en seguida.',['iba','va','fue'],'Майбутнє в минулому: iba a + infinitivo (Deb, с. 2).'],
+['ira','¿Qué ___ a ponerte para la fiesta?',['vas','ibas','vais'],'Tú → vas: план.'],
+['ira','Ayer ___ a salir, pero empezó a llover y me quedé en casa.',['iba','voy','fui'],'План у минулому, який не здійснився: iba a + infinitivo.'],
+['ira','Cuando era niña, pensaba que ___ a ser médica.',['iba','voy','fui'],'Тоді це було майбутнє: iba a ser.'],
+['ira','Hace mucho frío. ___ a poner la calefacción.',['Voy','Iba','Fui'],'«Voy a poner la calefacción» (Pre, с. 12–13): намір просто зараз.'],
+['ira','¿Vosotros ___ a venir a la cena?',['vais','vamos','van'],'Vosotros → vais.'],
+['ira','Ellos ___ a comprar un regalo, pero la tienda estaba cerrada.',['iban','van','fueron'],'Намір у минулому, який зірвався: iban a comprar.'],
+['ira','Marco ___ a ponerse un pantalón azul.',['va','vas','ve'],'Él → va (як у тексті про Марко, Pre, с. 16).'],
+['ira','Sabía que ___ a llegar tarde, por eso te llamé.',['iba','voy','fui'],'Майбутнє з погляду минулого: iba a llegar.'],
+['ira','Mañana ___ a hacer treinta grados.',['va','iba','hace'],'Прогноз погоди: va a hacer.'],
+['corr','Hoy es muy frío.',['Hoy hace mucho frío.','Hoy está muy frío.','Hoy hay mucho frío.'],'Погода — з hacer; frío — іменник, тому mucho.'],
+['corr','Ella se viste un abrigo y una bufanda.',['Ella se pone un abrigo y una bufanda.','Ella viste un abrigo y una bufanda.','Ella se lleva un abrigo y una bufanda.'],'Вдягнути конкретну річ — ponerse; vestirse — «одягатися» взагалі (Pre, с. 15).'],
+['corr','Ella compra muchas ropas.',['Ella compra mucha ropa.','Ella compra muchos ropas.','Ella compra mucho ropa.'],'Ropa — збірне, в однині: mucha ropa (або esas prendas).'],
+['corr','Andrea está llevando un vestido de rayas.',['Andrea lleva un vestido de rayas.','Andrea está vistiendo un vestido de rayas.','Andrea se lleva un vestido a rayas.'],'Що людина носить зараз — просто llevar у presente.'],
+['corr','Ana le gusta tranquilidad.',['A Ana le gusta la tranquilidad.','Ana gusta la tranquilidad.','A Ana le gustan tranquilidad.'],'A + особа + le gusta + артикль (Deb, с. 9).'],
+['corr','Le gusta pantalones y camisas.',['Le gustan los pantalones y las camisas.','Le gusta los pantalones y camisas.','Le gustan pantalones y camisas.'],'Множина → gustan, з артиклями (Deb, с. 9).'],
+['corr','Es persona solitario.',['Es una persona solitaria.','Es un persona solitario.','Es una persona solitario.'],'Persona — жіночий рід: una persona solitaria (Deb, с. 9).'],
+['corr','Después de ducharme, pongo el pijama.',['Después de ducharme, me pongo el pijama.','Después de ducharme, visto el pijama.','Después de ducharme, me visto el pijama.'],'Вдягати на себе — ponerse (Pre, с. 16).'],
+['corr','Entro en el baño y me quito para entrar en la ducha.',['Entro en el baño y me desnudo para entrar en la ducha.','Entro en el baño y quito para entrar en la ducha.','Entro en el baño y me quito en la ducha.'],'Quitarse потребує речі (me quito la ropa); без речі — desnudarse (Pre, с. 16).'],
+['corr','Unos gafas de sol y unos sandalias.',['Unas gafas de sol y unas sandalias.','Unos gafas de sol y unas sandalias.','Unas gafas de sol y unos sandalias.'],'Gafas і sandalias — жіночий рід: unas (Pre, с. 12).'],
+['corr','Me pongo unos calcetines gris.',['Me pongo unos calcetines grises.','Me pongo unos calcetines grisos.','Me pongo unos calcetín gris.'],'Прикметник у множині: grises (Pre, с. 16).'],
+['corr','Hace muy mucho frío.',['Hace muchísimo frío.','Hace muy frío.','Hace tan mucho frío.'],'Muy + прикметник, mucho + іменник; посилення — muchísimo (Pre, с. 14).'],
+['corr','Aquí hay tan mucha gente.',['Aquí hay tanta gente.','Aquí hay tan gente.','Aquí hay tanto gente.'],'Tanto/a/os/as + іменник (Pre, с. 8).'],
+['corr','Gorra para protejerse una cabesa.',['Una gorra para protegerse la cabeza.','Una gorra para protejerse la cabesa.','Un gorro para protegerse una cabeza.'],'Protegerse (з g), la cabeza (з z) і означений артикль для частин тіла (Pre, с. 12).']
+].map(a=>({id:a[0]+'|'+a[1],d:a[0],s:a[1],o:a[2],e:a[3]}));
+const GRULE={
+comp:'<h3>Порівняння (Pre, с. 15)</h3><div class="scroll"><table><tr><th>Що порівнюємо</th><th>Більше / менше</th><th>Однаково</th></tr><tr><td>прикметник, прислівник</td><td>más / menos guapa que</td><td>tan guapa como · igual de guapa que · tan bien como</td></tr><tr><td>іменник</td><td>más / menos amigos que</td><td>tanto / tanta / tantos / tantas amigos como · los mismos amigos</td></tr><tr><td>дієслово</td><td>trabaja más / menos que</td><td>trabaja tanto como</td></tr></table></div><ul><li>bueno → mejor, malo → peor: без más.</li><li>Підсилення: mucho más, mucho mejor (не «más mucho»).</li><li>З числом: más de 100.</li><li>muy + прикметник (muy inteligente), mucho + іменник (mucho tiempo), дієслово + mucho (trabajo mucho).</li><li>«Tan mucho» не буває: tanto trabajo, tanta gente.</li></ul>',
+ira:'<h3>Ir a + infinitivo (Deb, с. 9; Pre, с. 12–14, 16)</h3><div class="scroll"><table><tr><th>Особа</th><th>Presente: план, майбутнє</th><th>Imperfecto: майбутнє в минулому</th></tr>'+[['yo','voy','iba'],['tú','vas','ibas'],['él / ella / usted','va','iba'],['nosotros/as','vamos','íbamos'],['vosotros/as','vais','ibais'],['ellos / ustedes','van','iban']].map(r=>'<tr><td>'+r[0]+'</td><td><b>'+r[1]+'</b> a + inf.</td><td><b>'+r[2]+'</b> a + inf.</td></tr>').join('')+'</table></div><ul><li>Mañana va a llover. Voy a poner la calefacción. — план, прогноз, намір.</li><li>Iba a salir, pero empezó a llover. — план тоді, часто незавершений.</li><li>El dueño dijo que un técnico iba a venir. — майбутнє з погляду минулого.</li></ul>',
+corr:'<h3>Типові помилки з уроків</h3><p>Неправильні речення взято з конспектів (Pre, с. 8, 12, 14, 16; Deb, с. 9). Правильні варіанти складено за правилами з тих самих конспектів.</p>'};
+const SRC_DUR = [
+  // desde + точка в часі
+  { sentence: 'Vivo en Madrid ___ 2020.', uk: 'Я живу в Мадриді з 2020 року.', answer: 'desde', options: ['desde', 'hace', 'desde hace'], explanation: 'desde + точка в часі (рік, місяць, дата)' },
+  { sentence: 'Trabajo aquí ___ enero.', uk: 'Я працюю тут з січня.', answer: 'desde', options: ['desde', 'hace', 'desde hace'], explanation: 'desde + точка в часі' },
+  { sentence: 'No le veo ___ el verano pasado.', uk: 'Я не бачу його з минулого літа.', answer: 'desde', options: ['desde', 'hace', 'desde hace'], explanation: 'desde + конкретний момент у минулому' },
+  { sentence: 'Estamos juntos ___ marzo.', uk: 'Ми разом з березня.', answer: 'desde', options: ['desde', 'hace', 'desde hace'], explanation: 'desde + місяць' },
+  { sentence: 'Conozco a Ana ___ niños.', uk: 'Я знаю Ану з дитинства.', answer: 'desde', options: ['desde', 'hace', 'desde hace'], explanation: 'desde + момент у минулому' },
+  // hace + тривалість + завершена дія (indefinido)
+  { sentence: 'Terminé la universidad ___ dos años.', uk: 'Я закінчив університет два роки тому.', answer: 'hace', options: ['desde', 'hace', 'desde hace'], explanation: 'hace + тривалість для ЗАВЕРШЕНОЇ дії (= тому)' },
+  { sentence: 'Llegué a España ___ tres meses.', uk: 'Я приїхав до Іспанії три місяці тому.', answer: 'hace', options: ['desde', 'hace', 'desde hace'], explanation: 'hace = «тому» (минула подія)' },
+  { sentence: 'Compré este coche ___ un año.', uk: 'Я купив цю машину рік тому.', answer: 'hace', options: ['desde', 'hace', 'desde hace'], explanation: 'hace + тривалість = тому' },
+  { sentence: 'Nos conocimos ___ cinco años.', uk: 'Ми познайомились п\'ять років тому.', answer: 'hace', options: ['desde', 'hace', 'desde hace'], explanation: 'hace = «тому»' },
+  { sentence: 'Volví de México ___ una semana.', uk: 'Я повернувся з Мексики тиждень тому.', answer: 'hace', options: ['desde', 'hace', 'desde hace'], explanation: 'hace + тривалість для завершеної дії' },
+  // desde hace + тривалість + теперішня тривала дія
+  { sentence: 'Estudio español ___ tres años.', uk: 'Я вивчаю іспанську вже три роки.', answer: 'desde hace', options: ['desde', 'hace', 'desde hace'], explanation: 'desde hace + тривалість для дії, що ТРИВАЄ досі' },
+  { sentence: 'Trabajo aquí ___ seis meses.', uk: 'Я працюю тут уже шість місяців.', answer: 'desde hace', options: ['desde', 'hace', 'desde hace'], explanation: 'desde hace + тривалість (дія ще триває)' },
+  { sentence: 'No fumo ___ un año.', uk: 'Я не курю вже рік.', answer: 'desde hace', options: ['desde', 'hace', 'desde hace'], explanation: 'desde hace + тривалість дії, що триває' },
+  { sentence: 'Estoy enferma ___ dos días.', uk: 'Я хвора вже два дні.', answer: 'desde hace', options: ['desde', 'hace', 'desde hace'], explanation: 'desde hace + тривалість стану' },
+  { sentence: 'Vivimos juntos ___ diez años.', uk: 'Ми живемо разом уже десять років.', answer: 'desde hace', options: ['desde', 'hace', 'desde hace'], explanation: 'desde hace = «вже стільки часу»' },
+  // mixed practice
+  { sentence: 'Conozco a María ___ 2015.', uk: 'Я знаю Марію з 2015 року.', answer: 'desde', options: ['desde', 'hace', 'desde hace'], explanation: 'desde + рік' },
+  { sentence: 'Visité París ___ dos meses.', uk: 'Я відвідав Париж два місяці тому.', answer: 'hace', options: ['desde', 'hace', 'desde hace'], explanation: 'hace + час = «тому» (завершена дія)' },
+  { sentence: 'Espero el autobús ___ veinte minutos.', uk: 'Я чекаю автобус уже 20 хвилин.', answer: 'desde hace', options: ['desde', 'hace', 'desde hace'], explanation: 'desde hace + тривалість (дія триває)' },
+  { sentence: 'Estoy aquí ___ las ocho.', uk: 'Я тут з восьмої.', answer: 'desde', options: ['desde', 'hace', 'desde hace'], explanation: 'desde + конкретний час' },
+  { sentence: 'Mi hermano se casó ___ tres años.', uk: 'Мій брат одружився три роки тому.', answer: 'hace', options: ['desde', 'hace', 'desde hace'], explanation: 'hace = «тому» (завершена подія)' },
+];
+const SRC_COMP = [
+  // === OD (Objeto Directo) ===
+  { sentence: 'Veo a María. → ___ veo.', uk: 'Я бачу Марію. → Я її бачу.', answer: 'la', options: ['lo', 'la', 'le'], explanation: 'María (жін. рід, одн.) = la', type: 'od' },
+  { sentence: 'Veo a Juan. → ___ veo.', uk: 'Я бачу Хуана. → Я його бачу.', answer: 'lo', options: ['lo', 'la', 'le'], explanation: 'Juan (чол. рід, одн.) = lo', type: 'od' },
+  { sentence: 'Compro el libro. → ___ compro.', uk: 'Я купую книжку. → Я її купую.', answer: 'lo', options: ['lo', 'la', 'le'], explanation: 'el libro (чол. рід, одн.) = lo', type: 'od' },
+  { sentence: 'Como la manzana. → ___ como.', uk: 'Я їм яблуко. → Я його їм.', answer: 'la', options: ['lo', 'la', 'le'], explanation: 'la manzana (жін. рід, одн.) = la', type: 'od' },
+  { sentence: 'Leo los libros. → ___ leo.', uk: 'Я читаю книжки. → Я їх читаю.', answer: 'los', options: ['lo', 'los', 'las'], explanation: 'los libros (чол. рід, мн.) = los', type: 'od' },
+  { sentence: 'Compro las flores. → ___ compro.', uk: 'Я купую квіти. → Я їх купую.', answer: 'las', options: ['los', 'las', 'les'], explanation: 'las flores (жін. рід, мн.) = las', type: 'od' },
+  { sentence: 'Veo a mis amigos. → ___ veo.', uk: 'Я бачу друзів. → Я їх бачу.', answer: 'los', options: ['los', 'las', 'les'], explanation: 'mis amigos (чол. рід, мн.) = los', type: 'od' },
+  { sentence: 'Conozco a Ana y Lucía. → ___ conozco.', uk: 'Я знаю Ану та Лусію. → Я їх знаю.', answer: 'las', options: ['los', 'las', 'les'], explanation: 'Ana y Lucía (жін. рід, мн.) = las', type: 'od' },
+  // === OI (Objeto Indirecto) ===
+  { sentence: 'Doy el libro a Juan. → ___ doy el libro.', uk: 'Я даю книжку Хуану. → Я даю йому книжку.', answer: 'le', options: ['lo', 'la', 'le'], explanation: 'кому даю? — Juan (одн.) → le (непрямий додаток)', type: 'oi' },
+  { sentence: 'Escribo a María. → ___ escribo.', uk: 'Я пишу Марії. → Я їй пишу.', answer: 'le', options: ['la', 'le', 'les'], explanation: 'кому пишу? — María → le (для одн. — і чол., і жін.)', type: 'oi' },
+  { sentence: 'Digo la verdad a mis padres. → ___ digo la verdad.', uk: 'Я кажу правду батькам. → Я кажу їм правду.', answer: 'les', options: ['los', 'les', 'las'], explanation: 'кому кажу? — mis padres (мн.) → les', type: 'oi' },
+  { sentence: '___ regalo flores a mi madre.', uk: 'Я дарую квіти мамі (їй).', answer: 'le', options: ['la', 'le', 'les'], explanation: 'кому дарую? — a mi madre → le', type: 'oi' },
+  { sentence: '¿___ has dicho a Pedro lo que pasó?', uk: 'Ти сказав Педро (йому), що сталося?', answer: 'le', options: ['lo', 'le', 'les'], explanation: 'кому сказав? — a Pedro → le', type: 'oi' },
+  { sentence: '___ doy las gracias a vosotros.', uk: 'Я дякую вам (вам).', answer: 'os', options: ['os', 'les', 'nos'], explanation: 'вам = os', type: 'oi' },
+  // === me/te/nos/os (1st & 2nd person — same for OD and OI) ===
+  { sentence: 'Mi madre ___ llama todos los días.', uk: 'Мама дзвонить мені щодня.', answer: 'me', options: ['me', 'te', 'le'], explanation: 'мене / мені = me', type: 'mixed' },
+  { sentence: '¿___ ayudas con la tarea?', uk: 'Ти мені допоможеш з домашкою?', answer: 'me', options: ['me', 'te', 'le'], explanation: 'мені = me', type: 'mixed' },
+  { sentence: 'Yo ___ quiero mucho.', uk: 'Я тебе дуже люблю.', answer: 'te', options: ['me', 'te', 'le'], explanation: 'тебе = te', type: 'mixed' },
+  { sentence: 'Ellos ___ invitan a la fiesta.', uk: 'Вони нас запрошують на вечірку.', answer: 'nos', options: ['nos', 'os', 'les'], explanation: 'нас = nos', type: 'mixed' },
+  // === Combinaciones: se lo / se la / se los / se las (le/les + lo/la/los/las) ===
+  { sentence: 'Doy el libro a Juan. → ___ ___ doy.', uk: 'Я даю книжку Хуану. → Я даю йому її.', answer: 'se lo', options: ['le lo', 'se lo', 'le la'], explanation: 'le + lo = se lo. Перед lo/la/los/las слово le ЗАВЖДИ стає se!', type: 'combo' },
+  { sentence: 'Compro la flor a María. → ___ ___ compro.', uk: 'Я купую квітку Марії. → Я купую її їй.', answer: 'se la', options: ['le la', 'se la', 'le lo'], explanation: 'le + la = se la (le не може стояти поруч з lo/la/los/las)', type: 'combo' },
+  { sentence: 'Damos los regalos a los niños. → ___ ___ damos.', uk: 'Ми даємо подарунки дітям. → Ми даємо їх їм.', answer: 'se los', options: ['les los', 'se los', 'les les'], explanation: 'les + los = se los', type: 'combo' },
+];
+const SRC_PERF = [
+  // Regular -ar
+  { inf: 'hablar', meaning: 'говорити', part: 'hablado', regular: true, group: 'regular-ar' },
+  { inf: 'trabajar', meaning: 'працювати', part: 'trabajado', regular: true, group: 'regular-ar' },
+  { inf: 'estudiar', meaning: 'вчитися', part: 'estudiado', regular: true, group: 'regular-ar' },
+  { inf: 'comprar', meaning: 'купувати', part: 'comprado', regular: true, group: 'regular-ar' },
+  { inf: 'viajar', meaning: 'подорожувати', part: 'viajado', regular: true, group: 'regular-ar' },
+  // Regular -er/-ir
+  { inf: 'comer', meaning: 'їсти', part: 'comido', regular: true, group: 'regular-er-ir' },
+  { inf: 'beber', meaning: 'пити', part: 'bebido', regular: true, group: 'regular-er-ir' },
+  { inf: 'vivir', meaning: 'жити', part: 'vivido', regular: true, group: 'regular-er-ir' },
+  { inf: 'salir', meaning: 'виходити', part: 'salido', regular: true, group: 'regular-er-ir' },
+  { inf: 'dormir', meaning: 'спати', part: 'dormido', regular: true, group: 'regular-er-ir' },
+  // Irregular participles
+  { inf: 'hacer', meaning: 'робити', part: 'hecho', regular: false, group: 'irregular', note: 'hacer → hecho (не hacido!)' },
+  { inf: 'decir', meaning: 'казати', part: 'dicho', regular: false, group: 'irregular', note: 'decir → dicho (не decido!)' },
+  { inf: 'ver', meaning: 'бачити', part: 'visto', regular: false, group: 'irregular', note: 'ver → visto' },
+  { inf: 'escribir', meaning: 'писати', part: 'escrito', regular: false, group: 'irregular', note: 'escribir → escrito' },
+  { inf: 'abrir', meaning: 'відкривати', part: 'abierto', regular: false, group: 'irregular', note: 'abrir → abierto' },
+  { inf: 'volver', meaning: 'повертатися', part: 'vuelto', regular: false, group: 'irregular', note: 'volver → vuelto' },
+  { inf: 'poner', meaning: 'класти', part: 'puesto', regular: false, group: 'irregular', note: 'poner → puesto' },
+  { inf: 'romper', meaning: 'ламати', part: 'roto', regular: false, group: 'irregular', note: 'romper → roto' },
+  { inf: 'morir', meaning: 'помирати', part: 'muerto', regular: false, group: 'irregular', note: 'morir → muerto' },
+  { inf: 'descubrir', meaning: 'відкривати (нове)', part: 'descubierto', regular: false, group: 'irregular', note: 'descubrir → descubierto (як abrir → abierto)' },
+  { inf: 'cubrir', meaning: 'покривати', part: 'cubierto', regular: false, group: 'irregular', note: 'cubrir → cubierto' },
+  { inf: 'resolver', meaning: 'вирішувати', part: 'resuelto', regular: false, group: 'irregular', note: 'resolver → resuelto (як volver → vuelto)' },
+  { inf: 'devolver', meaning: 'повертати (щось)', part: 'devuelto', regular: false, group: 'irregular', note: 'devolver → devuelto (як volver)' },
+  { inf: 'envolver', meaning: 'загортати', part: 'envuelto', regular: false, group: 'irregular', note: 'envolver → envuelto (як volver)' },
+  { inf: 'componer', meaning: 'складати, компонувати', part: 'compuesto', regular: false, group: 'irregular', note: 'componer → compuesto (як poner → puesto)' },
+  { inf: 'suponer', meaning: 'припускати', part: 'supuesto', regular: false, group: 'irregular', note: 'suponer → supuesto (як poner)' },
+  { inf: 'proponer', meaning: 'пропонувати', part: 'propuesto', regular: false, group: 'irregular', note: 'proponer → propuesto (як poner)' },
+  { inf: 'imponer', meaning: 'нав\'язувати', part: 'impuesto', regular: false, group: 'irregular', note: 'imponer → impuesto (як poner)' },
+  { inf: 'oponer', meaning: 'протиставляти', part: 'opuesto', regular: false, group: 'irregular', note: 'oponer → opuesto (як poner)' },
+  { inf: 'deshacer', meaning: 'руйнувати, розв\'язувати', part: 'deshecho', regular: false, group: 'irregular', note: 'deshacer → deshecho (як hacer → hecho)' },
+  { inf: 'rehacer', meaning: 'переробляти', part: 'rehecho', regular: false, group: 'irregular', note: 'rehacer → rehecho (як hacer)' },
+  { inf: 'prever', meaning: 'передбачати', part: 'previsto', regular: false, group: 'irregular', note: 'prever → previsto (як ver → visto)' },
+  { inf: 'revisar', meaning: 'перевіряти', part: 'revisado', regular: true, group: 'regular-ar', note: 'УВАГА: revisar — ПРАВИЛЬНЕ (revisado), не плутати з ver!' },
+  { inf: 'describir', meaning: 'описувати', part: 'descrito', regular: false, group: 'irregular', note: 'describir → descrito (як escribir → escrito)' },
+  { inf: 'inscribir', meaning: 'записувати, реєструвати', part: 'inscrito', regular: false, group: 'irregular', note: 'inscribir → inscrito (як escribir)' },
+  { inf: 'freír', meaning: 'смажити', part: 'frito', regular: false, group: 'irregular', note: 'freír → frito (також можна freído, але frito поширеніше)' },
+  { inf: 'imprimir', meaning: 'друкувати', part: 'impreso', regular: false, group: 'irregular', note: 'imprimir → impreso (також impreso vs imprimido — обидва ОК, impreso частіше)' },
+  { inf: 'satisfacer', meaning: 'задовольняти', part: 'satisfecho', regular: false, group: 'irregular', note: 'satisfacer → satisfecho (як hacer → hecho)' },
+];
+const SRC_GER = [
+  // Regular -ar
+  { inf: 'hablar', meaning: 'говорити', form: 'hablando', group: 'regular-ar' },
+  { inf: 'trabajar', meaning: 'працювати', form: 'trabajando', group: 'regular-ar' },
+  { inf: 'estudiar', meaning: 'вчитися', form: 'estudiando', group: 'regular-ar' },
+  { inf: 'comprar', meaning: 'купувати', form: 'comprando', group: 'regular-ar' },
+  { inf: 'cantar', meaning: 'співати', form: 'cantando', group: 'regular-ar' },
+  // Regular -er/-ir
+  { inf: 'comer', meaning: 'їсти', form: 'comiendo', group: 'regular-er-ir' },
+  { inf: 'beber', meaning: 'пити', form: 'bebiendo', group: 'regular-er-ir' },
+  { inf: 'aprender', meaning: 'вчити', form: 'aprendiendo', group: 'regular-er-ir' },
+  { inf: 'vivir', meaning: 'жити', form: 'viviendo', group: 'regular-er-ir' },
+  { inf: 'escribir', meaning: 'писати', form: 'escribiendo', group: 'regular-er-ir' },
+  // e→i (only -ir)
+  { inf: 'pedir', meaning: 'просити', form: 'pidiendo', group: 'vowel', note: 'e→i: pedir → pidiendo' },
+  { inf: 'servir', meaning: 'подавати', form: 'sirviendo', group: 'vowel', note: 'e→i: servir → sirviendo' },
+  { inf: 'sentir', meaning: 'відчувати', form: 'sintiendo', group: 'vowel', note: 'e→i: sentir → sintiendo' },
+  { inf: 'preferir', meaning: 'віддавати перевагу', form: 'prefiriendo', group: 'vowel', note: 'e→i: preferir → prefiriendo' },
+  { inf: 'decir', meaning: 'казати', form: 'diciendo', group: 'vowel', note: 'e→i: decir → diciendo' },
+  { inf: 'venir', meaning: 'приходити', form: 'viniendo', group: 'vowel', note: 'e→i: venir → viniendo' },
+  // o→u
+  { inf: 'dormir', meaning: 'спати', form: 'durmiendo', group: 'vowel', note: 'o→u: dormir → durmiendo' },
+  { inf: 'morir', meaning: 'помирати', form: 'muriendo', group: 'vowel', note: 'o→u: morir → muriendo' },
+  // i→y (between vowels)
+  { inf: 'leer', meaning: 'читати', form: 'leyendo', group: 'iy', note: 'i→y: leer → leyendo' },
+  { inf: 'oír', meaning: 'чути', form: 'oyendo', group: 'iy', note: 'i→y: oír → oyendo' },
+  { inf: 'caer', meaning: 'падати', form: 'cayendo', group: 'iy', note: 'i→y: caer → cayendo' },
+  { inf: 'construir', meaning: 'будувати', form: 'construyendo', group: 'iy', note: 'i→y: construir → construyendo' },
+  // Special
+  { inf: 'ir', meaning: 'іти', form: 'yendo', group: 'special', note: 'УВАГА! ir → yendo (унікально)' },
+  { inf: 'poder', meaning: 'могти', form: 'pudiendo', group: 'special', note: 'o→u: poder → pudiendo' },
+];
+
+/* ---- правила та вправи з preterito-trainer (Граматика) ---- */
+(function(){
+  const pushItem=(d,k,s,o,e)=>{const seen=new Set();const opts=o.filter(x=>x&&!seen.has(x)&&seen.add(x));GR.push({id:d+'|'+k+'|'+s,d,s,o:opts,e})};
+  SRC_DUR.forEach((q,i)=>pushItem('dur',i,q.sentence,[q.answer,...q.options.filter(x=>x!==q.answer)],q.explanation));
+  SRC_COMP.forEach((q,i)=>pushItem('pro',i,q.sentence.replace('___ ___','___'),[q.answer,...q.options.filter(x=>x!==q.answer)],q.explanation+'. '+q.uk));
+  const HABER={yo:'he',tú:'has',ellos:'han'};const PEOPLE=['yo','tú','ellos'];
+  const HABER_ALL=['he','has','ha','hemos','habéis','han'];
+  SRC_PERF.forEach((v,i)=>{
+    const who=PEOPLE[i%3],h=HABER[who];
+    const right=h+' '+v.part;
+    const others=HABER_ALL.filter(x=>x!==h).slice(0,2).map(x=>x+' '+v.part);
+    const wrongPart=v.regular?(v.inf.slice(0,-2)+(v.inf.endsWith('ar')?'ido':'ado')):(v.inf.slice(0,-2)+(v.inf.endsWith('ar')?'ado':'ido'));
+    pushItem('perf',i,'Esta mañana ___ ('+v.inf+', '+who+').',[right,...others,h+' '+wrongPart],(v.note||('haber + participio: '+v.part))+' — '+v.meaning);
+  });
+  SRC_GER.forEach((v,i)=>{
+    const reg=v.inf.slice(0,-2)+(v.inf.endsWith('ar')?'ando':'iendo');
+    const o1=SRC_GER[(i+1)%SRC_GER.length].form,o2=SRC_GER[(i+5)%SRC_GER.length].form;
+    pushItem('ger',i,'Ahora estoy ___ ('+v.inf+').',[v.form,reg,o1,o2],(v.note||('gerundio: '+v.form))+' — '+v.meaning);
+  });
+})();
+
+Object.assign(GRULE,{
+dur:'<h3>Тривалість дії (Deb / Pre, розділ «Duración»)</h3><div class="scroll"><table><tr><th>Слово</th><th>Час дії</th><th>Українською</th></tr><tr><td><b>desde</b></td><td>з конкретного моменту</td><td>з / від (desde 2020, desde marzo)</td></tr><tr><td><b>hace</b></td><td>завершена дія (indefinido)</td><td>тому (hace dos años)</td></tr><tr><td><b>desde hace</b></td><td>дія ще триває (presente)</td><td>вже (desde hace tres años)</td></tr><tr><td><b>llevar + час + gerundio</b></td><td>дія ще триває</td><td>вже (Llevo tres años estudiando)</td></tr></table></div><ul><li>¿Desde cuándo? — desde + точка в часі. ¿Cuánto tiempo hace que…? — desde hace + тривалість.</li><li>Terminé la universidad hace dos años. — закінчив два роки тому.</li><li>Estudio español desde hace tres años. — вивчаю вже три роки.</li></ul>',
+pro:'<h3>Pronombres OD / OI (Pre, розділ «Complementos»)</h3><div class="scroll"><table><tr><th>Особа</th><th>OD (кого / що)</th><th>OI (кому)</th></tr><tr><td>я</td><td>me</td><td>me</td></tr><tr><td>ти</td><td>te</td><td>te</td></tr><tr><td>він</td><td>lo</td><td>le</td></tr><tr><td>вона</td><td>la</td><td>le</td></tr><tr><td>ми</td><td>nos</td><td>nos</td></tr><tr><td>ви</td><td>os</td><td>os</td></tr><tr><td>вони (чол.)</td><td>los</td><td>les</td></tr><tr><td>вони (жін.)</td><td>las</td><td>les</td></tr></table></div><ul><li>me, te, nos, os однакові для OD і OI. Різниця лише в 3-й особі.</li><li>le / les + lo, la, los, las → <b>se lo, se la, se los, se las</b>: Doy el libro a Juan → Se lo doy.</li><li>Перед відмінюваним дієсловом: La veo todos los días. Voy a verlo = Lo voy a ver.</li><li>Коли два займенники, спочатку OI: Me lo dijiste ayer.</li></ul>',
+perf:'<h3>Pretérito perfecto (Pre, розділ «Perfecto»)</h3><p>Формула: <b>haber (he, has, ha, hemos, habéis, han) + participio</b>. Минула дія, що має зв\'язок із теперішнім: hoy, esta mañana, este año, ya, todavía, nunca.</p><ul><li>Правильні: -ar → -ado (hablado), -er/-ir → -ido (comido, vivido).</li><li>Неправильні: hacer → hecho, decir → dicho, ver → visto, escribir → escrito, abrir → abierto, volver → vuelto, poner → puesto, romper → roto, morir → muerto, freír → frito, imprimir → impreso, satisfacer → satisfecho.</li><li>Похідні: deshacer → deshecho, componer → compuesto, suponer → supuesto, proponer → propuesto, devolver → devuelto, resolver → resuelto, describir → descrito, descubrir → descubierto, prever → previsto.</li><li>Perfecto vs indefinido: Esta mañana he desayunado (сьогодні, зв\'язок із зараз); Ayer desayuné (конкретний момент минулого).</li></ul>',
+ger:'<h3>Gerundio (Pre, розділ «Gerundio»)</h3><p>Правильні: -ar → -ando (hablando), -er/-ir → -iendo (comiendo, viviendo).</p><ul><li>e→i: pedir → pidiendo, servir → sirviendo, sentir → sintiendo, decir → diciendo, venir → viniendo.</li><li>o→u: dormir → durmiendo, morir → muriendo, poder → pudiendo.</li><li>i→y: leer → leyendo, oír → oyendo, caer → cayendo, construir → construyendo.</li><li>Особливо: ir → yendo.</li><li>Estar + gerundio — тривала дія зараз: Estoy estudiando español.</li><li>Seguir + gerundio — продовжувати: Sigo trabajando en la misma empresa.</li></ul>'
+});
+
+if(!S.gr)S.gr={};if(!S.o.gd)S.o.gd='comp';
+let GQ=[],GI=0,GA=null,GS={ok:0,n:0};
+function gdecksUI(){$('gdecks').innerHTML=Object.keys(GD).map(d=>'<button class="chip" data-gd="'+d+'" aria-pressed="'+(S.o.gd===d)+'">'+GD[d]+'</button>').join('')}
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function gStart(){GQ=shuf(GR.filter(g=>g.d===S.o.gd));GI=0;GS={ok:0,n:0};$('grule').innerHTML=GRULE[S.o.gd];gRender()}
+function gRender(){
+  if(GI>=GQ.length){$('gc').innerHTML='<div class="verdict ok">Готово: '+GS.ok+' з '+GS.n+'</div><div class="row"><button class="btn mag" id="gagain">Ще раз</button></div>';GA=null;return}
+  const g=GQ[GI],opts=shuf(g.o);GA={g,done:false};const corr=g.d==='corr';
+  $('gc').innerHTML='<div class="prog">'+GD[g.d]+' · '+(GI+1)+' / '+GQ.length+'</div>'+(corr?'<p class="ghint" style="margin:10px 0 0">Як правильно?</p><p class="wrongs">'+g.s+'</p>':'<p class="sent">'+g.s.replace('___','<span class="gap">&nbsp;</span>')+'</p>')+
+  '<div class="opt">'+opts.map((o,i)=>'<button data-o="'+i+'"><small>'+(i+1)+'</small>'+o+'</button>').join('')+'</div><div id="gfb"></div>';
+  GA.opts=opts;$('gs').textContent='Ця колода: '+GS.ok+' з '+GS.n;
+}
+function gAnswer(i){
+  if(!GA||GA.done||i>=GA.opts.length)return;GA.done=true;const g=GA.g,ok=GA.opts[i]===g.o[0];GS.n++;if(ok)GS.ok++;
+  const r=S.gr[g.id]||{w:0,r:0};ok?r.r++:r.w++;S.gr[g.id]=r;save();errCount();
+  document.querySelectorAll('#gc .opt button').forEach((b,j)=>{b.disabled=true;if(GA.opts[j]===g.o[0])b.classList.add('good');else if(j===i)b.classList.add('wrong')});
+  if(g.d!=='corr'){const full=g.s.replace('___',g.o[0]);$('gc').querySelector('.sent').innerHTML=g.s.replace('___','<span class="gap d">'+g.o[0]+'</span>')+'<button class="say" type="button" aria-label="Прослухати" data-say="'+full+'">'+SPK+'</button>'}
+  $('gfb').innerHTML='<div class="verdict '+(ok?'ok':'bad')+'" style="margin-top:14px">'+(ok?'Так!':'Ні, правильно: '+g.o[0])+'</div><p class="rule" style="color:var(--ink)">'+g.e+'</p><div class="row"><button class="btn mag" id="gnext">Далі (Enter)</button></div>';
+  $('gs').textContent='Ця колода: '+GS.ok+' з '+GS.n;
+}
+$('gdecks').addEventListener('click',e=>{const b=e.target.closest('[data-gd]');if(!b)return;S.o.gd=b.dataset.gd;save();gdecksUI();gStart()});
+$('gc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.o!==undefined)gAnswer(+b.dataset.o);if(b.id==='gnext'){GI++;gRender()}if(b.id==='gagain')gStart()});
+
+/* ---- errors ---- */
+function errCount(){const n=Object.values(S.st).filter(r=>r.w>0&&r.b<3).length+Object.values(S.ch).filter(r=>r.w>r.r).length+Object.values(S.vo||{}).filter(r=>r.w>0&&r.b<3).length+Object.values(S.gr||{}).filter(r=>r.w>r.r).length;$('errn').textContent=n;return n}
+function errRender(){
+  const E=Object.entries(S.st).filter(([k,r])=>r.w>0&&r.b<3).sort((a,b)=>b[1].w-a[1].w||a[1].b-b[1].b).slice(0,60);
+  $('elist').innerHTML=E.length?'<div class="scroll"><table class="tbl stack"><thead><tr><th>Дієслово</th><th>Час</th><th>Особа</th><th>Правильно</th><th>Помилок</th></tr></thead><tbody>'+E.map(([k,r])=>{const [i,t,p]=k.split('|');const v=VM[i];if(!v)return'';return '<tr><td data-l="Дієслово">'+i+'</td><td data-l="Час"><span class="tag '+t+'">'+tname(t)+'</span></td><td data-l="Особа">'+PERS[+p]+'</td><td data-l="Правильно"><b>'+forms(v,t)[+p]+'</b></td><td class="num" data-l="Помилок">'+r.w+'</td></tr>'}).join('')+'</tbody></table></div>':'<p class="empty">Поки порожньо. Дієслово зникає звідси, коли ви тричі поспіль відповіли правильно.</p>';
+  const QE=Q.filter(q=>{const r=S.ch[q.id];return r&&r.w>r.r});
+  $('slist').innerHTML=QE.length?QE.map(q=>'<p class="sent" style="font-size:18px">'+sentHTML(q,true)+'</p><p class="rule">'+CAT[q.c][1]+'. '+q.e+'</p>').join(''):'<p class="empty">Помилок у виборі часу поки немає.</p>';
+  const VE=VO.filter(w=>{const r=S.vo[w.es];return r&&r.w>0&&r.b<3});
+  $('vlist').innerHTML=VE.length?'<div class="scroll"><table class="tbl stack"><thead><tr><th>Español</th><th>Українською</th><th>Тема</th></tr></thead><tbody>'+VE.map(w=>'<tr><td data-l="Español"><b>'+w.es+'</b></td><td data-l="Українською">'+w.ua+'</td><td data-l="Тема">'+VD[w.c]+'</td></tr>').join('')+'</tbody></table></div><div class="row"><button class="btn ghost" id="vtrain">Повторити ці слова</button></div>':'<p class="empty">Поки порожньо.</p>';
+  const GE=GR.filter(g=>{const r=S.gr[g.id];return r&&r.w>r.r});
+  $('glist').innerHTML=GE.length?GE.map(g=>'<p class="sent" style="font-size:18px">'+(g.d==='corr'?g.o[0]:g.s.replace('___','<span class="gap d">'+g.o[0]+'</span>'))+'</p><p class="rule">'+GD[g.d]+'. '+g.e+'</p>').join(''):'<p class="empty">Поки порожньо.</p>';
+}
+$('v-errors').addEventListener('click',e=>{if(e.target.id==='vtrain'){$('vonly').checked=true;show('vocab');vNext()}});
+$('trainerr').addEventListener('click',()=>{S.o.only=true;$('conly').checked=true;save();show('conj');conjNext()});
+let armed=false;
+$('reset').addEventListener('click',()=>{if(!armed){armed=true;$('reset').textContent='Точно? Натисніть ще раз';setTimeout(()=>{armed=false;$('reset').textContent='Скинути прогрес'},4000);return}
+  S.st={};S.ch={};S.vo={};S.gr={};S.best=0;S.day={d:today(),ok:0,n:0};save();armed=false;$('reset').textContent='Скинути прогрес';errCount();errRender()});
+
+/* ---- tabs & keys ---- */
+const VIEWS=['conj','oral','choice','vocab','gram','errors'];let cur='conj';
+function show(v){if(!VIEWS.includes(v))v='conj';cur=v;VIEWS.forEach(x=>{$('v-'+x).hidden=x!==v});document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
+  if(v==='errors')errRender();if(v==='oral'&&!O)oralNext();if(v==='choice'&&!QD.length)deckStart();if(v==='vocab'&&!W)vNext();if(v==='gram'&&!GQ.length)gStart();if(v==='conj'&&C&&!C.done)setTimeout(()=>{try{$('ci').focus({preventScroll:true})}catch(e){}},30);
+  try{document.querySelector('.tabs [aria-selected=true]').scrollIntoView({inline:'nearest',block:'nearest'})}catch(e){}
+  try{history.replaceState(null,'','#'+v)}catch(e){}}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)show(b.dataset.v)});
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT')return;
+  if(cur==='oral'){if(e.key===' '){e.preventDefault();oralShow()}else if(e.key==='ArrowRight')oralMark(true);else if(e.key==='ArrowLeft')oralMark(false)}
+  if(cur==='choice'){if(e.key==='1')qAnswer('i');else if(e.key==='2')qAnswer('d');else if(e.key==='Enter'&&QA&&QA.done){QI++;qRender()}}
+  if(cur==='vocab'){if(e.key===' '){e.preventDefault();vShow()}else if(e.key==='ArrowRight')vMark(true);else if(e.key==='ArrowLeft')vMark(false)}
+  if(cur==='gram'){if(['1','2','3'].includes(e.key))gAnswer(+e.key-1);else if(e.key==='Enter'&&GA&&GA.done){GI++;gRender()}}
+});
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+
+groupsUI();segUI('ctense',S.o.t);segUI('otense',S.o.ot);$('cacc').checked=S.o.acc;$('conly').checked=S.o.only;decksUI();vdecksUI();segUI('vdir',S.o.vdir);gdecksUI();errCount();
+conjNext();show(location.hash.slice(1)||'conj');
+}
+</script>
+</body>
+</html>
